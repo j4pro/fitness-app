@@ -55,18 +55,33 @@ export async function replanSafely(
   }
 }
 
-export async function logDrink(
+export function logDrink(
   store: KeyValueStore,
   ml: number,
   now: Date,
   notifier: Notifier = notifications,
 ): Promise<DrinkLog> {
-  const key = dayKey(now);
+  return logDrinkAt(store, ml, now, now, notifier);
+}
+
+/**
+ * Log a drink at a specific time (now, or one you forgot earlier). Celebrates
+ * only when it completes today's goal; reminders are always re-planned from now.
+ */
+export async function logDrinkAt(
+  store: KeyValueStore,
+  ml: number,
+  at: Date,
+  now: Date,
+  notifier: Notifier = notifications,
+): Promise<DrinkLog> {
+  const key = dayKey(at);
   const before = totalForDay(getDay(store, key));
-  const log = addLog(store, ml, now);
+  const log = addLog(store, ml, at);
   const day = getDay(store, key)!;
   const after = totalForDay(day);
-  if (before < day.goalMl && after >= day.goalMl) {
+  const isToday = key === dayKey(now);
+  if (isToday && before < day.goalMl && after >= day.goalMl) {
     const copy = goalReachedCopy(after, loadSettings(store).unit);
     try {
       await notifier.showNow(copy.title, copy.body);

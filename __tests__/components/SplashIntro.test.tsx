@@ -14,7 +14,10 @@ test('shows the brand, then finishes after the intro', async () => {
   let r!: ReactTestRenderer.ReactTestRenderer;
   await act(async () => {
     r = ReactTestRenderer.create(
-      <SplashIntro onDone={onDone} openedFromNotification={async () => false} />,
+      <SplashIntro
+        onDone={onDone}
+        openedFromNotification={async () => false}
+      />,
     );
   });
   expect(texts(r)).toEqual(
@@ -47,7 +50,10 @@ test('once the intro finishes, the logo stays fully drawn while fading', async (
   let r!: ReactTestRenderer.ReactTestRenderer;
   await act(async () => {
     r = ReactTestRenderer.create(
-      <SplashIntro onDone={jest.fn()} openedFromNotification={async () => false} />,
+      <SplashIntro
+        onDone={jest.fn()}
+        openedFromNotification={async () => false}
+      />,
     );
   });
   await act(async () => {
@@ -55,5 +61,7 @@ test('once the intro finishes, the logo stays fully drawn while fading', async (
   });
   const arc = r.root.find(n => n.props.testID === 'splash-arc');
   expect(arc.props.strokeDashoffset).toBeUndefined();
-  expect(r.root.find(n => n.props.testID === 'splash-plate-left').props.height).toBe(22);
+  expect(
+    r.root.find(n => n.props.testID === 'splash-plate-left').props.height,
+  ).toBe(22);
 });

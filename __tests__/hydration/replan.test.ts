@@ -3,6 +3,7 @@ import { addLog, getDay, saveSettings } from '../../src/hydration/repository';
 import {
   handleNotificationEvent,
   logDrink,
+  logDrinkAt,
   removeDrink,
   replan,
 } from '../../src/hydration/replan';
@@ -162,4 +163,23 @@ test('logging still saves when notifications fail', async () => {
   ).resolves.toBeUndefined();
   expect(totalForDay(getDay(st, '2026-12-10'))).toBe(0);
   warn.mockRestore();
+});
+
+test('logging a forgotten drink on a past day saves it there and never celebrates', async () => {
+  const st = seeded();
+  addLog(st, 2300, new Date(2026, 11, 9, 12));
+  const f = fakeNotifier();
+  await logDrinkAt(st, 250, new Date(2026, 11, 9, 21, 30), t(10), f.n);
+  expect(totalForDay(getDay(st, '2026-12-09'))).toBe(2550);
+  expect(getDay(st, '2026-12-10')).toBeUndefined();
+  expect(f.n.showNow).not.toHaveBeenCalled();
+  expect(f.n.applyPlan).toHaveBeenCalled();
+});
+
+test('a forgotten drink earlier today re-plans from now, not from the drink time', async () => {
+  const st = seeded();
+  const f = fakeNotifier();
+  await logDrinkAt(st, 250, t(9), t(15), f.n);
+  expect(getDay(st, '2026-12-10')!.logs[0].at).toBe(t(9).getTime());
+  expect(f.lastPlan().every(r => r.fireAt > t(15))).toBe(true);
 });

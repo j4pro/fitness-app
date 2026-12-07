@@ -28,6 +28,8 @@ interface Props {
   unit: Unit;
   onDelete(log: DrinkLog): void;
   onEdit(log: DrinkLog): void;
+  /** Card heading; "Today" on the Water tab. */
+  title?: string;
 }
 
 /** Running total up to and including each drink (logs newest first). */
@@ -41,7 +43,13 @@ function runningTotals(logs: DrinkLog[]): Map<string, number> {
   return out;
 }
 
-export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
+export function TodayList({
+  logs,
+  unit,
+  onDelete,
+  onEdit,
+  title = 'Today',
+}: Props) {
   const [menuFor, setMenuFor] = useState<DrinkLog | null>(null);
   const totals = runningTotals(logs);
   const total = logs.reduce((s, l) => s + l.ml, 0);
@@ -50,14 +58,16 @@ export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
   return (
     <Glass style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.title}>Today</Text>
+        <Text style={styles.title}>{title}</Text>
         <Text style={styles.count}>
           {logs.length ? `${count} · ${formatAmount(total, unit)}` : count}
         </Text>
       </View>
       {logs.length === 0 ? (
         <Text style={styles.empty}>
-          No drinks yet. Tap an amount above to log one.
+          {title === 'Today'
+            ? 'No drinks yet. Tap an amount above to log one.'
+            : 'No drinks logged this day.'}
         </Text>
       ) : (
         <View>

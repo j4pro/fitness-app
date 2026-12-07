@@ -8,7 +8,8 @@ import {
 } from './types';
 
 const SETTINGS_KEY = 'hydration.settings';
-const dayStorageKey = (key: string) => `hydration.day.${key}`;
+const DAY_PREFIX = 'hydration.day.';
+const dayStorageKey = (key: string) => `${DAY_PREFIX}${key}`;
 
 function readJson<T>(store: KeyValueStore, key: string): T | undefined {
   const raw = store.getString(key);
@@ -101,4 +102,13 @@ export function restoreLog(store: KeyValueStore, log: DrinkLog): void {
     return;
   }
   putDay(store, key, { ...rec, logs: [...rec.logs, log] });
+}
+
+/** Every stored day key (YYYY-MM-DD), oldest first. */
+export function listDayKeys(store: KeyValueStore): string[] {
+  return store
+    .keys()
+    .filter(k => k.startsWith(DAY_PREFIX))
+    .map(k => k.slice(DAY_PREFIX.length))
+    .sort();
 }

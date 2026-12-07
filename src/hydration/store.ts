@@ -4,6 +4,7 @@ export interface KeyValueStore {
   getString(k: string): string | undefined;
   set(k: string, v: string): void;
   remove(k: string): void;
+  keys(): string[];
 }
 
 export function createMemoryStore(): KeyValueStore {
@@ -16,6 +17,7 @@ export function createMemoryStore(): KeyValueStore {
     remove: k => {
       m.delete(k);
     },
+    keys: () => [...m.keys()],
   };
 }
 
@@ -28,6 +30,7 @@ export function getAppStore(): KeyValueStore {
       getString: k => mmkv.getString(k),
       set: (k, v) => mmkv.set(k, v),
       remove: k => mmkv.delete(k),
+      keys: () => mmkv.getAllKeys(),
     };
   }
   return appStore;

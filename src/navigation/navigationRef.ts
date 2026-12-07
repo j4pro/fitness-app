@@ -1,14 +1,14 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
-import type { RootTabParamList } from './RootTabs';
+import type { RootStackParamList } from './RootStack';
 
-export const navigationRef = createNavigationContainerRef<RootTabParamList>();
+export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 let pendingHydration = false;
 
 /** Opens the Hydration tab now, or as soon as navigation is ready. */
 export function openHydrationTab(): void {
   if (navigationRef.isReady()) {
-    navigationRef.navigate('Hydration');
+    navigationRef.navigate('Tabs', { screen: 'Hydration' });
   } else {
     pendingHydration = true;
   }
@@ -18,6 +18,6 @@ export function openHydrationTab(): void {
 export function flushPendingNavigation(): void {
   if (pendingHydration && navigationRef.isReady()) {
     pendingHydration = false;
-    navigationRef.navigate('Hydration');
+    navigationRef.navigate('Tabs', { screen: 'Hydration' });
   }
 }

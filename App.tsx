@@ -14,7 +14,7 @@ import {
   flushPendingNavigation,
   navigationRef,
 } from './src/navigation/navigationRef';
-import { RootTabs } from './src/navigation/RootTabs';
+import { RootStack } from './src/navigation/RootStack';
 
 /** Shows first-run setup until it is done, then the tabs. */
 export function Root() {
@@ -24,7 +24,7 @@ export function Root() {
   }
   return (
     <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
-      <RootTabs />
+      <RootStack />
     </NavigationContainer>
   );
 }

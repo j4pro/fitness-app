@@ -31,7 +31,12 @@ const UNDO_MS = 6000;
 
 export type HydrationSheet = 'settings' | 'custom' | null;
 
-export function HydrationScreen() {
+interface Props {
+  onOpenHistory?(): void;
+  onOpenDay?(key: string): void;
+}
+
+export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
   const h = useHydration();
   const { now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
@@ -118,7 +123,11 @@ export function HydrationScreen() {
           </Pressable>
         </View>
 
-        <WeekStrip days={h.week} />
+        <WeekStrip
+          days={h.week}
+          onOpenDay={onOpenDay}
+          onOpenHistory={onOpenHistory}
+        />
 
         {h.settings.remindersEnabled && h.permission === 'denied' ? (
           <PermissionBanner />
