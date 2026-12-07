@@ -211,13 +211,13 @@ const styles = StyleSheet.create({
   seg: {
     flexDirection: 'row',
     backgroundColor: color.track,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     padding: 3,
   },
   segItem: {
     paddingHorizontal: space.m + 2,
     paddingVertical: 6,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
   },
   segOn: { backgroundColor: color.charcoal },
   segText: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: space.s },
   chip: {
     backgroundColor: color.card,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     paddingHorizontal: space.m,
     paddingVertical: 7,
   },
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   chipTextOn: { color: color.onAccent },
   primary: {
     backgroundColor: color.charcoal,
-    borderRadius: radius.pill,
+    borderRadius: radius.tile,
     paddingVertical: space.l,
     alignItems: 'center',
     marginTop: space.xs,

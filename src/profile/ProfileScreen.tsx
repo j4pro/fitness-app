@@ -6,7 +6,7 @@ import { UserOutlineIcon } from '../components/icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { tokens } from '../theme/tokens';
 
-const { color, space, font } = tokens;
+const { color, radius, space, font } = tokens;
 
 export function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 64,
     height: 64,
-    borderRadius: 22,
+    borderRadius: radius.card,
     backgroundColor: color.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',

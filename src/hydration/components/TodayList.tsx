@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   dropTile: {
     width: 34,
     height: 34,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: color.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   more: {
     width: 34,
     height: 34,
-    borderRadius: 11,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },

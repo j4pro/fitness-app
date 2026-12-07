@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.s },
   tile: {
     flex: 1,
-    borderRadius: radius.card - 4,
+    borderRadius: radius.tile,
     paddingVertical: space.m,
     alignItems: 'center',
     gap: 3,

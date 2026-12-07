@@ -28,7 +28,11 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.m) }]}
+      // Float just above the home indicator rather than a full safe-area height above it.
+      style={[
+        styles.wrap,
+        { paddingBottom: Math.max(insets.bottom - 20, space.s + 2) },
+      ]}
     >
       <View style={styles.bar}>
         {state.routes.map((route, index) => {
@@ -85,7 +89,7 @@ const styles = StyleSheet.create({
   },
   bar: {
     height: 66,
-    borderRadius: radius.card + 2,
+    borderRadius: radius.xl,
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingBottom: 9,

@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   badge: {
     width: 64,
     height: 64,
-    borderRadius: radius.button + 4,
+    borderRadius: radius.card,
     backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',

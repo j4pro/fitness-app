@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     color: color.charcoal,
   },
   chipTime: { fontWeight: '500', color: color.muted },
-  group: { backgroundColor: color.bg, borderRadius: radius.button + 4 },
+  group: { backgroundColor: color.bg, borderRadius: radius.tile },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 34,
     height: 34,
-    borderRadius: 11,
+    borderRadius: 10,
     backgroundColor: color.card,
     alignItems: 'center',
     justifyContent: 'center',

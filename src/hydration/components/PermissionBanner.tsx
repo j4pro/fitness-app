@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.s,
     backgroundColor: color.card,
-    borderRadius: radius.button + 4,
+    borderRadius: radius.card,
     padding: space.m,
     borderWidth: 1,
     borderColor: color.accentSoft,
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, fontSize: font.small + 1, color: color.charcoal },
   btn: {
     backgroundColor: color.charcoal,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     paddingHorizontal: space.m,
     paddingVertical: space.s,
   },

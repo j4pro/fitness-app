@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space.s + 2,
     paddingVertical: space.m,
-    borderRadius: radius.card - 2,
+    borderRadius: radius.card,
   },
   day: { alignItems: 'center', gap: space.xs + 2 },
   label: { fontSize: 10.5, fontWeight: '600', color: color.muted },

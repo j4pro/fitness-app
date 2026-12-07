@@ -37,7 +37,7 @@ export function HomeScreen() {
           styles.content,
           {
             paddingTop: insets.top + space.l,
-            paddingBottom: insets.bottom + 120,
+            paddingBottom: insets.bottom + 100,
           },
         ]}
       >

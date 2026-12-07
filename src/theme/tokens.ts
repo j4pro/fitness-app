@@ -48,7 +48,8 @@ export const tokens = {
     },
   },
 
-  radius: { card: 24, pill: 999, button: 16 },
+  // Restrained corners: refined rather than bubbly.
+  radius: { sm: 8, md: 10, button: 12, tile: 14, card: 16, xl: 20, pill: 999 },
   space: { xs: 4, s: 8, m: 12, l: 16, xl: 24 },
   font: { title: 30, h2: 20, body: 15, small: 12 },
 } as const;

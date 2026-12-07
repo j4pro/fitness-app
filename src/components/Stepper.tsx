@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   btn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 10,
     backgroundColor: color.card,
     alignItems: 'center',
     justifyContent: 'center',

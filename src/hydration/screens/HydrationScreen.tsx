@@ -96,7 +96,7 @@ export function HydrationScreen() {
           styles.content,
           {
             paddingTop: insets.top + space.m,
-            paddingBottom: insets.bottom + 120,
+            paddingBottom: insets.bottom + 100,
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -187,7 +187,7 @@ export function HydrationScreen() {
       />
 
       {toast ? (
-        <View style={[styles.toast, { bottom: insets.bottom + 96 }]}>
+        <View style={[styles.toast, { bottom: insets.bottom + 76 }]}>
           <Text style={styles.toastText}>{toast.message}</Text>
           <Pressable
             testID="undo"
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   round: {
     width: 44,
     height: 44,
-    borderRadius: 15,
+    borderRadius: radius.button,
     backgroundColor: color.glass,
     borderWidth: 1,
     borderColor: color.glassBorder,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   hero: {
-    borderRadius: radius.card + 8,
+    borderRadius: radius.xl,
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     right: space.l + 2,
     bottom: space.l,
     backgroundColor: color.surfaceDark,
-    borderRadius: radius.card - 4,
+    borderRadius: radius.button,
     paddingHorizontal: space.l + 4,
     paddingVertical: space.m + 2,
     flexDirection: 'row',
