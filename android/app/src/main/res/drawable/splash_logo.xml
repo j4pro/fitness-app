@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gainly logo tile (assets/brand/gainly-logo.svg) for the launch screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#242E28"
+        android:pathData="M24,0 H76 A24,24 0 0,1 100,24 V76 A24,24 0 0,1 76,100 H24 A24,24 0 0,1 0,76 V24 A24,24 0 0,1 24,0 Z" />
+    <path
+        android:pathData="M67,33 A24,24 0 1,0 74,51"
+        android:strokeColor="#E9EEE9"
+        android:strokeWidth="10"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M48,51 L74,51"
+        android:strokeColor="#E9EEE9"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#6FAE89"
+        android:pathData="M45,40 h3 a3,3 0 0,1 3,3 v16 a3,3 0 0,1 -3,3 h-3 a3,3 0 0,1 -3,-3 v-16 a3,3 0 0,1 3,-3 z" />
+    <path
+        android:fillColor="#6FAE89"
+        android:pathData="M73,40 h3 a3,3 0 0,1 3,3 v16 a3,3 0 0,1 -3,3 h-3 a3,3 0 0,1 -3,-3 v-16 a3,3 0 0,1 3,-3 z" />
+</vector>

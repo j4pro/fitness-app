@@ -1,0 +1,12 @@
+<resources>
+
+    <!-- Android 12+: the system splash shows the icon on the brand colour. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">@color/brand_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Same deep green-charcoal as the app icon and in-app splash. -->
+    <color name="brand_dark">#1E2621</color>
+</resources>

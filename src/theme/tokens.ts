@@ -27,6 +27,8 @@ export const tokens = {
     glassBorder: 'rgba(255,255,255,0.9)',
     heroTop: '#2F3B33',
     heroBottom: '#1E2621',
+    // Splash + status-bar band: same deep green-charcoal as the app icon.
+    brandDark: '#1E2621',
     waterTop: '#8CC3A2',
     waterPale: '#A9C9B4',
     onDarkSub: '#93A79A',

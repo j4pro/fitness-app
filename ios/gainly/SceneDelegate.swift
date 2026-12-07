@@ -35,7 +35,20 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       connectionOptions: connectionOptions
     )
 
-   
+    // Paint the brand colour behind React so there's no white flash between
+    // the launch screen and the first JS frame.
+    let brandDark = UIColor(red: 30 / 255, green: 38 / 255, blue: 33 / 255, alpha: 1)
+    window?.backgroundColor = brandDark
+    window?.rootViewController?.view.backgroundColor = brandDark
+
+    // Keep showing the launch screen until the first JS frame (the splash
+    // intro, which starts on the identical frame) is on screen.
+    if let rootView = window?.rootViewController?.view as? RCTSurfaceHostingProxyRootView,
+      let launch = UIStoryboard(name: "LaunchScreen", bundle: nil)
+        .instantiateInitialViewController()?.view
+    {
+      rootView.loadingView = launch
+    }
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, {
@@ -42,13 +42,6 @@ export function HydrationScreen() {
   } | null>(null);
   const [editing, setEditing] = useState<DrinkLog | null>(null);
   const unit = h.settings.unit;
-  // Status-bar backdrop fades in only once content scrolls under it.
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const maskOpacity = scrollY.interpolate({
-    inputRange: [0, 24],
-    outputRange: [0, 0.94],
-    extrapolate: 'clamp',
-  });
 
   useEffect(() => {
     if (!toast) {
@@ -87,12 +80,7 @@ export function HydrationScreen() {
   return (
     <View testID="hydration-screen" style={styles.screen}>
       <ScreenBackground />
-      <Animated.ScrollView
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true },
-        )}
-        scrollEventThrottle={16}
+      <ScrollView
         contentContainerStyle={[
           styles.content,
           {
@@ -178,14 +166,7 @@ export function HydrationScreen() {
           onDelete={remove}
           onEdit={setEditing}
         />
-      </Animated.ScrollView>
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.statusMask,
-          { height: insets.top, opacity: maskOpacity },
-        ]}
-      />
+      </ScrollView>
 
       {toast ? (
         <View style={[styles.toast, { bottom: insets.bottom + 76 }]}>
@@ -235,13 +216,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.l + 2,
     paddingBottom: space.xl,
     gap: space.l - 2,
-  },
-  statusMask: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: color.bg,
   },
   header: {
     flexDirection: 'row',
