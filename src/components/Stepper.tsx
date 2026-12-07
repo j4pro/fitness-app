@@ -44,8 +44,10 @@ export function Stepper({ label, value, onMinus, onPlus, testID }: Props) {
 
 export const fieldStyle = StyleSheet.create({
   field: {
-    backgroundColor: color.bg,
-    borderRadius: radius.button,
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    borderRadius: radius.tile,
     paddingHorizontal: space.l,
     paddingVertical: space.m,
     flexDirection: 'row',

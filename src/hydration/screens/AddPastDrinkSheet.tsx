@@ -109,7 +109,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: space.m,
     borderRadius: radius.button,
-    backgroundColor: color.bg,
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
   },
   chipOn: { backgroundColor: color.accent },
   chipText: {
@@ -119,7 +121,9 @@ const styles = StyleSheet.create({
   },
   chipTextOn: { color: color.onAccent },
   input: {
-    backgroundColor: color.bg,
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
     borderRadius: radius.button,
     paddingHorizontal: space.l,
     paddingVertical: space.m,

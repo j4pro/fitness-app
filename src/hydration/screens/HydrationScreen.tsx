@@ -12,6 +12,7 @@ import Svg, {
 import { greeting } from '../../components/greeting';
 import { BellIcon, SlidersIcon } from '../../components/icons';
 import { ScreenBackground } from '../../components/ScreenBackground';
+import { UndoToast } from '../../components/UndoToast';
 import { tokens } from '../../theme/tokens';
 import { PermissionBanner } from '../components/PermissionBanner';
 import { WaterBottle } from '../components/WaterBottle';
@@ -197,20 +198,15 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
       />
 
       {toast ? (
-        <View style={[styles.toast, { bottom: insets.bottom + 64 }]}>
-          <Text style={styles.toastText}>{toast.message}</Text>
-          <Pressable
-            testID="undo"
-            accessibilityRole="button"
-            onPress={async () => {
-              const { undo } = toast;
-              setToast(null);
-              await undo();
-            }}
-          >
-            <Text style={styles.undo}>Undo</Text>
-          </Pressable>
-        </View>
+        <UndoToast
+          message={toast.message}
+          bottom={insets.bottom + 64}
+          onUndo={async () => {
+            const { undo } = toast;
+            setToast(null);
+            await undo();
+          }}
+        />
       ) : null}
 
       <HydrationSettingsSheet
@@ -322,28 +318,4 @@ const styles = StyleSheet.create({
     marginTop: space.m,
   },
   chipText: { fontSize: font.small, fontWeight: '600', color: color.onDark },
-  toast: {
-    position: 'absolute',
-    left: space.l + 2,
-    right: space.l + 2,
-    bottom: space.l,
-    backgroundColor: color.surfaceDark,
-    borderRadius: radius.button,
-    paddingHorizontal: space.l + 4,
-    paddingVertical: space.m + 2,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    ...shadow.lifted,
-  },
-  toastText: {
-    color: color.onDark,
-    fontSize: font.body - 1,
-    fontWeight: '600',
-  },
-  undo: {
-    color: color.accentOnDark,
-    fontWeight: '800',
-    fontSize: font.body - 1,
-  },
 });

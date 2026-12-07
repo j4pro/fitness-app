@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SpringPressable } from '../../components/Animated';
 import { Text } from '../../components/Text';
 import {
   BottleIcon,
@@ -28,17 +29,14 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
         const Icon = ICONS[i];
         const value = unit === 'oz' ? `${mlToOz(ml)}` : `${ml}`;
         return (
-          <Pressable
+          <SpringPressable
             key={ml}
             testID={`preset-${ml}`}
             accessibilityRole="button"
             accessibilityLabel={`Add ${value} ${unit}`}
             onPress={() => onAdd(ml)}
-            style={({ pressed }) => [
-              styles.tile,
-              primary ? styles.primary : styles.glass,
-              pressed && styles.pressed,
-            ]}
+            outerStyle={styles.cell}
+            style={[styles.tile, primary ? styles.primary : styles.glass]}
           >
             <Icon color={primary ? color.onAccent : color.accent} />
             <Text style={[styles.value, primary && styles.primaryText]}>
@@ -47,31 +45,28 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
             <Text style={[styles.unit, primary && styles.primaryUnit]}>
               {unit}
             </Text>
-          </Pressable>
+          </SpringPressable>
         );
       })}
-      <Pressable
+      <SpringPressable
         testID="custom-amount"
         accessibilityRole="button"
         onPress={onCustom}
-        style={({ pressed }) => [
-          styles.tile,
-          styles.glass,
-          pressed && styles.pressed,
-        ]}
+        outerStyle={styles.cell}
+        style={[styles.tile, styles.glass]}
       >
         <PlusIcon color={color.charcoal} />
         <Text style={styles.value}>Custom</Text>
         <Text style={styles.unit}> </Text>
-      </Pressable>
+      </SpringPressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.s },
+  cell: { flex: 1 },
   tile: {
-    flex: 1,
     borderRadius: radius.tile,
     paddingVertical: space.m,
     alignItems: 'center',
@@ -91,7 +86,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
-  pressed: { transform: [{ scale: 0.96 }], opacity: 0.9 },
   value: {
     fontSize: font.body - 1,
     fontWeight: '800',

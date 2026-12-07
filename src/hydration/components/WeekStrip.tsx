@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { Glass } from '../../components/Glass';
+import { SpringPressable } from '../../components/Animated';
 import { ChartIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { WeekDayStatus } from '../useHydration';
@@ -66,17 +67,17 @@ export function WeekStrip({ days, onOpenDay, onOpenHistory }: Props) {
             elapsed === 1 ? 'goal' : 'goals'
           } met`}</Text>
         </View>
-        <Pressable
+        <SpringPressable
           testID="open-history"
           accessibilityRole="button"
           accessibilityLabel="Open history"
           hitSlop={8}
           onPress={onOpenHistory}
-          style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
+          style={styles.pill}
         >
           <ChartIcon color={color.accentDeep} />
           <Text style={styles.pillText}>History</Text>
-        </Pressable>
+        </SpringPressable>
       </View>
       <View style={styles.strip}>
         {days.map(d => (

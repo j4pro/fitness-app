@@ -5,6 +5,7 @@ import {
   initialWindowMetrics,
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
+import { AppReady } from './src/components/Animated';
 import { SplashIntro } from './src/components/SplashIntro';
 import { HydrationProvider } from './src/hydration/HydrationContext';
 import { notifications } from './src/hydration/notifications';
@@ -44,9 +45,11 @@ function App() {
         barStyle={splash ? 'light-content' : 'dark-content'}
         animated
       />
-      <HydrationProvider>
-        <Root />
-      </HydrationProvider>
+      <AppReady.Provider value={!splash}>
+        <HydrationProvider>
+          <Root />
+        </HydrationProvider>
+      </AppReady.Provider>
       {splash ? (
         <SplashIntro
           onDone={hideSplash}

@@ -2,6 +2,11 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { TodayList } from '../../src/hydration/components/TodayList';
 
+jest.useFakeTimers();
+
+// Sheets slide away before unmounting.
+const afterExit = () => act(() => jest.advanceTimersByTime(400));
+
 const log = { id: 'a1', ml: 500, at: new Date(2026, 11, 10, 21, 14).getTime() };
 
 function render() {
@@ -49,6 +54,7 @@ test('Delete drink deletes right away and closes the menu', () => {
   act(() => pressable(r, 'more-a1').props.onPress());
   act(() => pressable(r, 'menu-delete').props.onPress());
   expect(onDelete).toHaveBeenCalledWith(log);
+  afterExit();
   expect(menuOpen(r)).toBe(false);
 });
 
@@ -58,6 +64,7 @@ test('Edit amount hands the drink to the editor', () => {
   act(() => pressable(r, 'menu-edit').props.onPress());
   expect(onEdit).toHaveBeenCalledWith(log);
   expect(onDelete).not.toHaveBeenCalled();
+  afterExit();
   expect(menuOpen(r)).toBe(false);
 });
 
@@ -74,6 +81,7 @@ test('Cancel and long-press', () => {
   );
   expect(menuOpen(r)).toBe(true);
   act(() => pressable(r, 'menu-cancel').props.onPress());
+  afterExit();
   expect(menuOpen(r)).toBe(false);
   expect(onDelete).not.toHaveBeenCalled();
 });

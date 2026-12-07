@@ -92,7 +92,9 @@ const styles = StyleSheet.create({
   field: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    backgroundColor: color.bg,
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
     borderRadius: radius.button,
     paddingHorizontal: space.l,
     paddingVertical: space.s,

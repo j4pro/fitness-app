@@ -1,17 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
   View,
 } from 'react-native';
-import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '../theme/tokens';
+import { ScreenBackground } from './ScreenBackground';
+import { Text } from './Text';
 
 const { color, radius, space, font } = tokens;
+const OFFSCREEN = 700;
+const EXIT_MS = 240;
 
 interface Props {
   visible: boolean;
@@ -20,31 +26,135 @@ interface Props {
   children: React.ReactNode;
 }
 
+/** Drag release decision: far enough or flicked down fast closes the sheet. */
+export function shouldDismiss(dy: number, vy: number): boolean {
+  return dy > 0 && (dy > 120 || vy > 1.2);
+}
+
+/**
+ * Bottom sheet with a fading backdrop, a spring entrance, drag-down-to-close,
+ * and an exit animation that keeps the last content visible while it slides
+ * away.
+ */
 export function BottomSheet({ visible, title, onClose, children }: Props) {
   const insets = useSafeAreaInsets();
+  const [mounted, setMounted] = useState(visible);
+  const lastChildren = useRef(children);
+  if (visible) {
+    lastChildren.current = children;
+  }
+  const y = useRef(new Animated.Value(OFFSCREEN)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+  const drag = useRef(new Animated.Value(0)).current;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      drag.setValue(0);
+      Animated.parallel([
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 220,
+          useNativeDriver: true,
+        }),
+        Animated.spring(y, {
+          toValue: 0,
+          damping: 22,
+          stiffness: 220,
+          mass: 0.9,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else if (mounted) {
+      Animated.parallel([
+        Animated.timing(fade, {
+          toValue: 0,
+          duration: EXIT_MS,
+          useNativeDriver: true,
+        }),
+        Animated.timing(y, {
+          toValue: OFFSCREEN,
+          duration: EXIT_MS,
+          easing: Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start(() => setMounted(false));
+    }
+    // `mounted` is read, not tracked: only `visible` drives the animation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, fade, y, drag]);
+
+  const pan = useRef(
+    PanResponder.create({
+      // The handle area holds no buttons, so it can own the touch from the start.
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) =>
+        g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (shouldDismiss(g.dy, g.vy)) {
+          onCloseRef.current();
+        } else {
+          Animated.spring(drag, {
+            toValue: 0,
+            damping: 18,
+            stiffness: 260,
+            useNativeDriver: true,
+          }).start();
+        }
+      },
+    }),
+  ).current;
+
+  if (!mounted) {
+    return null;
+  }
+  const translateY = Animated.add(y, drag);
+  const dim = Animated.multiply(
+    fade,
+    drag.interpolate({
+      inputRange: [0, 300],
+      outputRange: [1, 0.4],
+      extrapolate: 'clamp',
+    }),
+  );
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Pressable
-          style={styles.backdrop}
-          onPress={onClose}
-          accessibilityLabel="Close"
-        />
-        <View
-          style={[styles.sheet, { paddingBottom: insets.bottom + space.l }]}
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: dim }]}>
+          <Pressable
+            testID="sheet-backdrop"
+            style={styles.backdrop}
+            onPress={onClose}
+            accessibilityLabel="Close"
+          />
+        </Animated.View>
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: insets.bottom + space.l,
+              transform: [{ translateY }],
+            },
+          ]}
         >
-          <View style={styles.grab} />
-          {title ? <Text style={styles.title}>{title}</Text> : null}
-          {children}
-        </View>
+          <ScreenBackground />
+          <View
+            testID="sheet-handle"
+            {...pan.panHandlers}
+            style={styles.handleArea}
+          >
+            <View style={styles.grab} />
+            {title ? <Text style={styles.title}>{title}</Text> : null}
+          </View>
+          <View style={styles.body}>{lastChildren.current}</View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -52,27 +162,30 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: color.scrim },
+  backdrop: { flex: 1, backgroundColor: color.scrim },
   sheet: {
-    backgroundColor: color.card,
-    borderTopLeftRadius: radius.card + 4,
-    borderTopRightRadius: radius.card + 4,
-    paddingHorizontal: space.l + 4,
-    paddingTop: space.m,
-    gap: space.s + 2,
+    overflow: 'hidden',
+    borderTopLeftRadius: radius.xl + 4,
+    borderTopRightRadius: radius.xl + 4,
+    borderTopWidth: 1,
+    borderColor: color.glassBorder,
+    paddingHorizontal: space.l + 2,
+    backgroundColor: color.bg,
   },
+  handleArea: { paddingTop: space.m, paddingBottom: space.s },
   grab: {
     alignSelf: 'center',
     width: 40,
     height: 5,
     borderRadius: 3,
-    backgroundColor: color.track,
-    marginBottom: space.xs,
+    backgroundColor: 'rgba(35,42,37,0.15)',
+    marginBottom: space.s,
   },
   title: {
     fontSize: font.h2,
     fontWeight: '800',
     color: color.charcoal,
-    marginBottom: space.xs,
+    letterSpacing: -0.4,
   },
+  body: { gap: space.s + 2 },
 });
