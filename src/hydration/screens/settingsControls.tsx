@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { fieldStyle, Stepper } from '../../components/Stepper';
 import { tokens } from '../../theme/tokens';
 import type { HydrationSettings, ReminderInterval } from '../types';

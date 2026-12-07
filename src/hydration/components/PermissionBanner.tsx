@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { BellIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 

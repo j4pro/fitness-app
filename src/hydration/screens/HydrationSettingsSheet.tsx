@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { tokens } from '../../theme/tokens';
 import type { HydrationSettings } from '../types';

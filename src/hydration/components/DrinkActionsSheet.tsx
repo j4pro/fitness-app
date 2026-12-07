@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { DropIcon, PencilIcon, TrashIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';

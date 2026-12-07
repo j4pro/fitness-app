@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { Glass } from '../../components/Glass';
 import { MoreIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';

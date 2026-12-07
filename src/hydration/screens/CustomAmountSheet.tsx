@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { fontFamilyFor, Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { tokens } from '../../theme/tokens';
 import type { Unit } from '../types';
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 34,
-    fontWeight: '800',
+    fontFamily: fontFamilyFor('800'),
     color: color.charcoal,
   },
   unit: { fontSize: font.h2, fontWeight: '700', color: color.muted },
