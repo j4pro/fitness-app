@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, fontSize: font.small + 1, color: color.charcoal },
   btn: {
-    backgroundColor: color.charcoal,
+    backgroundColor: color.accent,
     borderRadius: radius.md,
     paddingHorizontal: space.m,
     paddingVertical: space.s,

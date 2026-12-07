@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.sm,
   },
-  segOn: { backgroundColor: color.charcoal },
+  segOn: { backgroundColor: color.accent },
   segText: {
     fontSize: font.small + 1,
     fontWeight: '600',
@@ -241,17 +241,23 @@ const styles = StyleSheet.create({
     color: color.charcoal,
   },
   chipTextOn: { color: color.onAccent },
+  // Brand-green primary action, matching the highlighted quick-add tile.
   primary: {
-    backgroundColor: color.charcoal,
+    backgroundColor: color.accent,
     borderRadius: radius.tile,
     paddingVertical: space.l,
     alignItems: 'center',
     marginTop: space.xs,
+    shadowColor: color.accent,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5,
   },
-  primaryDisabled: { opacity: 0.4 },
+  primaryDisabled: { opacity: 0.45, shadowOpacity: 0, elevation: 0 },
   primaryText: {
     color: color.onAccent,
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: font.body,
   },
 });
