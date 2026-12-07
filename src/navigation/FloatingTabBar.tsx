@@ -10,7 +10,7 @@ import {
 } from '../components/icons';
 import { tokens } from '../theme/tokens';
 
-const { color, radius, space, shadow } = tokens;
+const { color, space, shadow } = tokens;
 
 const TABS: Record<
   string,
@@ -33,7 +33,10 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
       <View
         style={[
           styles.bar,
-          { height: BAR + insets.bottom, paddingBottom: insets.bottom + 9 },
+          {
+            height: BAR + Math.max(insets.bottom - 12, 8),
+            paddingBottom: Math.max(insets.bottom - 12, 8) + 6,
+          },
         ]}
       >
         {state.routes.map((route, index) => {
@@ -76,8 +79,8 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   );
 }
 
-const BUBBLE = 54;
-const BAR = 66;
+const BUBBLE = 50;
+const BAR = 58;
 
 const styles = StyleSheet.create({
   wrap: {
@@ -89,34 +92,27 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   bar: {
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingHorizontal: space.s,
-    backgroundColor: 'rgba(248,250,247,0.96)',
-    borderTopWidth: 1,
-    borderColor: color.glassBorder,
-    // Shadow cast upwards onto the content above.
-    shadowColor: '#283C2D',
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 10,
+    backgroundColor: color.card,
+    // Square, edge-to-edge bar with a hairline, like a native tab bar.
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(35,42,37,0.12)',
   },
-  item: { flex: 1, alignItems: 'center', gap: 4 },
+  item: { flex: 1, alignItems: 'center', gap: 3 },
   bubble: {
     width: BUBBLE,
     height: BUBBLE,
     borderRadius: BUBBLE / 2,
-    marginTop: -30,
+    marginTop: -24,
     backgroundColor: color.surfaceDark,
-    borderWidth: 5,
-    borderColor: color.bg,
+    borderWidth: 4,
+    borderColor: color.card,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.lifted,
   },
-  label: { fontSize: 10.5, fontWeight: '600', color: color.tabInactive },
+  label: { fontSize: 11, fontWeight: '600', color: color.tabInactive },
   labelOn: { color: color.charcoal, fontWeight: '800' },
 });
