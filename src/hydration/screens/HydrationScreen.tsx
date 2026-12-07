@@ -188,7 +188,7 @@ export function HydrationScreen() {
       />
 
       {toast ? (
-        <View style={[styles.toast, { bottom: insets.bottom + 76 }]}>
+        <View style={[styles.toast, { bottom: insets.bottom + 80 }]}>
           <Text style={styles.toastText}>{toast.message}</Text>
           <Pressable
             testID="undo"

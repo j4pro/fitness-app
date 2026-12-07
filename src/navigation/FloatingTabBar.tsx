@@ -24,18 +24,18 @@ const TABS: Record<
   Profile: { label: 'Profile', Icon: UserOutlineIcon },
 };
 
-/** Frosted bar; the active tab lifts out of it as a dark circle. */
+/** Edge-to-edge frosted bar; the active tab lifts out of it as a dark circle. */
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View
-      // Float just above the home indicator rather than a full safe-area height above it.
-      style={[
-        styles.wrap,
-        { paddingBottom: Math.max(insets.bottom - 20, space.s + 2) },
-      ]}
-    >
-      <View style={styles.bar}>
+    <View style={styles.wrap}>
+      {/* Edge to edge: the bar runs under the home indicator, its items sit above it. */}
+      <View
+        style={[
+          styles.bar,
+          { height: BAR + insets.bottom, paddingBottom: insets.bottom + 9 },
+        ]}
+      >
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const { label, Icon } = TABS[route.name] ?? TABS.Home;
@@ -77,10 +77,10 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 const BUBBLE = 54;
+const BAR = 66;
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingHorizontal: space.l + 2,
     paddingTop: space.l + 4,
     backgroundColor: 'transparent',
     position: 'absolute',
@@ -89,15 +89,20 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   bar: {
-    height: 66,
-    borderRadius: radius.xl,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingBottom: 9,
-    backgroundColor: 'rgba(248,250,247,0.92)',
-    borderWidth: 1,
+    paddingHorizontal: space.s,
+    backgroundColor: 'rgba(248,250,247,0.96)',
+    borderTopWidth: 1,
     borderColor: color.glassBorder,
-    ...shadow.card,
+    // Shadow cast upwards onto the content above.
+    shadowColor: '#283C2D',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 10,
   },
   item: { flex: 1, alignItems: 'center', gap: 4 },
   bubble: {
