@@ -42,20 +42,77 @@ test('screen shows totals and quick add updates them', async () => {
   expect(t).toContain('Next at 15:40');
   expect(t).toContain('4 drinks · 1.3 L');
 
+  // Tapping a tile asks first, previewing where you'll land.
   await act(async () => {
     byTestId(r, 'preset-250')[0].props.onPress();
   });
+  expect(allText(r)).toEqual(
+    expect.arrayContaining([
+      'Add a glass · 250 ml?',
+      "You'll be at 1.6 L of 2.5 L (62%)",
+      'Add 250 ml',
+    ]),
+  );
+  expect(allText(r)).toContain('1.3 L'); // nothing added yet
+  await act(async () => {
+    byTestId(r, 'confirm-add')[0].props.onPress();
+  });
   expect(allText(r)).toContain('1.6 L');
-  expect(allText(r)).toContain('Added 250 ml');
+  // Rich confirmation: what was added and the new progress.
+  expect(allText(r)).toEqual(
+    expect.arrayContaining(['+250 ml added', "62% of today's goal"]),
+  );
   // Undo stays up for 6 seconds
   await act(async () => {
     jest.advanceTimersByTime(5500);
   });
-  expect(allText(r)).toContain('Added 250 ml');
+  expect(allText(r)).toContain('+250 ml added');
   await act(async () => {
     jest.advanceTimersByTime(600);
   });
-  expect(allText(r)).not.toContain('Added 250 ml');
+  expect(allText(r)).not.toContain('+250 ml added');
+  await act(async () => r.unmount());
+});
+
+test('cancelling the confirmation adds nothing', async () => {
+  const store = seededStore();
+  const r = await renderWith(<HydrationScreen />, {
+    store,
+    now: () => now,
+    notifier: fakeNotifier(),
+  });
+  await act(async () => byTestId(r, 'preset-500')[0].props.onPress());
+  expect(allText(r)).toContain('Add a bottle · 500 ml?');
+  await act(async () => byTestId(r, 'confirm-cancel')[0].props.onPress());
+  await act(async () => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(allText(r)).toContain('1.3 L');
+  expect(allText(r)).not.toContain('+500 ml added');
+  await act(async () => r.unmount());
+});
+
+test('the confirmation can log a drink a little earlier, and Undo removes it', async () => {
+  const store = seededStore();
+  const r = await renderWith(<HydrationScreen />, {
+    store,
+    now: () => now,
+    notifier: fakeNotifier(),
+  });
+  await act(async () => byTestId(r, 'preset-150')[0].props.onPress());
+  expect(allText(r)).toContain('14:02 · now');
+  await act(async () => byTestId(r, 'confirm-time-minus')[0].props.onPress());
+  await act(async () => byTestId(r, 'confirm-time-minus')[0].props.onPress());
+  expect(allText(r)).toContain('13:30');
+  await act(async () => byTestId(r, 'confirm-add')[0].props.onPress());
+  const logged = store.getString('hydration.day.2026-12-10')!;
+  const at = JSON.parse(logged).logs.find(
+    (l: { ml: number }) => l.ml === 150,
+  ).at;
+  expect(new Date(at).getHours()).toBe(13);
+  expect(new Date(at).getMinutes()).toBe(30);
+  await act(async () => byTestId(r, 'undo')[0].props.onPress());
+  expect(allText(r)).toContain('1.3 L');
   await act(async () => r.unmount());
 });
 

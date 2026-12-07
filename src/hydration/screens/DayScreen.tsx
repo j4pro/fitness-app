@@ -47,7 +47,11 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<DrinkLog | null>(null);
   const [toast, setToast] = useState<{
-    message: string;
+    title: string;
+    subtitle?: string;
+    progress?: number;
+    progressFrom?: number;
+    icon?: 'check' | 'trash';
     undo(): Promise<void>;
   } | null>(null);
 
@@ -173,7 +177,8 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
           onDelete={async log => {
             await d.remove(log.id);
             setToast({
-              message: `Deleted ${formatAmount(log.ml, unit)}`,
+              title: `Deleted ${formatAmount(log.ml, unit)}`,
+              icon: 'trash',
               undo: () => d.restore(log),
             });
           }}
@@ -182,7 +187,11 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
 
       {toast ? (
         <UndoToast
-          message={toast.message}
+          title={toast.title}
+          subtitle={toast.subtitle}
+          progress={toast.progress}
+          progressFrom={toast.progressFrom}
+          icon={toast.icon}
           bottom={insets.bottom + space.l}
           onUndo={async () => {
             const { undo } = toast;

@@ -24,6 +24,7 @@ import { useHydrationDeps } from '../HydrationContext';
 import type { DrinkLog } from '../types';
 import { useHydration } from '../useHydration';
 import { formatAmount, formatDuration } from '../units';
+import { ConfirmAddSheet } from './ConfirmAddSheet';
 import { CustomAmountSheet } from './CustomAmountSheet';
 import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
@@ -43,10 +44,16 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
   const insets = useSafeAreaInsets();
   const [sheet, setSheet] = useState<HydrationSheet>(null);
   const [toast, setToast] = useState<{
-    message: string;
+    title: string;
+    subtitle?: string;
+    progress?: number;
+    progressFrom?: number;
+    icon?: 'check' | 'trash';
     undo(): Promise<void>;
   } | null>(null);
   const [editing, setEditing] = useState<DrinkLog | null>(null);
+  // Quick-add amount awaiting confirmation.
+  const [confirmMl, setConfirmMl] = useState<number | null>(null);
   const unit = h.settings.unit;
   // A soft backing fades in behind the clock only once content scrolls under it.
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -64,15 +71,26 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const add = async (ml: number) => {
-    await h.add(ml);
-    setToast({ message: `Added ${formatAmount(ml, unit)}`, undo: h.undoLast });
+  // Log, then show the rich confirmation with the new progress.
+  const addAndConfirm = async (ml: number, at?: Date) => {
+    const before = h.goal ? h.total / h.goal : 0;
+    const after = h.goal ? (h.total + ml) / h.goal : 0;
+    await (at ? h.addAt(ml, at) : h.add(ml));
+    setToast({
+      title: `+${formatAmount(ml, unit)} added`,
+      subtitle: `${Math.round(after * 100)}% of today's goal`,
+      progress: Math.min(1, after),
+      progressFrom: Math.min(1, before),
+      icon: 'check',
+      undo: h.undoLast,
+    });
   };
 
   const remove = async (log: DrinkLog) => {
     await h.remove(log.id);
     setToast({
-      message: `Deleted ${formatAmount(log.ml, unit)}`,
+      title: `Deleted ${formatAmount(log.ml, unit)}`,
+      icon: 'trash',
       undo: () => h.restore(log),
     });
   };
@@ -178,7 +196,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
 
         <QuickAddRow
           unit={unit}
-          onAdd={add}
+          onAdd={setConfirmMl}
           onCustom={() => setSheet('custom')}
         />
 
@@ -199,7 +217,11 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
 
       {toast ? (
         <UndoToast
-          message={toast.message}
+          title={toast.title}
+          subtitle={toast.subtitle}
+          progress={toast.progress}
+          progressFrom={toast.progressFrom}
+          icon={toast.icon}
           bottom={insets.bottom + 64}
           onUndo={async () => {
             const { undo } = toast;
@@ -224,10 +246,19 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
         onAdd={ml => editing && h.edit(editing.id, ml)}
         onClose={() => setEditing(null)}
       />
+      <ConfirmAddSheet
+        ml={confirmMl}
+        unit={unit}
+        total={h.total}
+        goal={h.goal}
+        now={now()}
+        onConfirm={(ml, at) => addAndConfirm(ml, at)}
+        onClose={() => setConfirmMl(null)}
+      />
       <CustomAmountSheet
         visible={sheet === 'custom'}
         unit={unit}
-        onAdd={add}
+        onAdd={ml => addAndConfirm(ml)}
         onClose={() => setSheet(null)}
       />
     </View>
