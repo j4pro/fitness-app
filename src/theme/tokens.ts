@@ -5,6 +5,8 @@ export const tokens = {
     ink: '#09090B',
     accent: '#F97316',
     accentSoft: '#FED7AA',
+    danger: '#EF4444',
+    dangerSoft: '#FEE2E2',
     bg: '#F4F4F5',
     track: '#E4E4E7',
     card: '#FFFFFF',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { DropIcon } from '../../components/icons';
+import { DropIcon, TrashIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { DrinkLog, Unit } from '../types';
 import { formatAmount } from '../units';
@@ -59,13 +59,28 @@ export function TodayList({ logs, unit, onDelete }: Props) {
                 {formatAmount(log.ml, unit)}
               </Text>
             </View>
-            <Text style={styles.time}>{clockTime(new Date(log.at))}</Text>
+            <View style={styles.right}>
+              <Text style={styles.time}>{clockTime(new Date(log.at))}</Text>
+              <Pressable
+                testID={`delete-${log.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Delete ${formatAmount(
+                  log.ml,
+                  unit,
+                )} at ${clockTime(new Date(log.at))}`}
+                hitSlop={8}
+                onPress={() => confirmDelete(log)}
+                style={({ pressed }) => [
+                  styles.trash,
+                  pressed && styles.trashPressed,
+                ]}
+              >
+                <TrashIcon testID="trash-icon" color={color.danger} />
+              </Pressable>
+            </View>
           </Pressable>
         ))
       )}
-      {logs.length > 0 ? (
-        <Text style={styles.hint}>Long-press a drink to delete it</Text>
-      ) : null}
     </View>
   );
 }
@@ -91,16 +106,20 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: color.bg },
   amount: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   amountText: { fontSize: font.body - 1, color: color.charcoal },
+  right: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  trash: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: color.dangerSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trashPressed: { opacity: 0.6 },
   time: { fontSize: font.body - 1, color: color.muted },
   empty: {
     fontSize: font.body - 1,
     color: color.muted,
     paddingVertical: space.s,
-  },
-  hint: {
-    fontSize: 11,
-    color: color.muted,
-    marginTop: space.xs,
-    textAlign: 'center',
   },
 });
