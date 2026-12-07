@@ -36,16 +36,16 @@ test('screen shows totals and quick add updates them', async () => {
     notifier: fakeNotifier(),
   });
   const t = allText(r);
-  expect(t).toContain('1,300');
-  expect(t).toContain('of 2,500 ml');
-  expect(t).toContain('1.2 L to go · 7 h left today');
-  expect(t).toContain('Next reminder 15:40');
+  expect(t).toContain('1.3 L');
+  expect(t).toContain('of 2.5 L');
+  expect(t).toContain('52% · 1.2 L to go · 7 h left');
+  expect(t).toContain('Next at 15:40');
   expect(t).toContain('4 drinks');
 
   await act(async () => {
     byTestId(r, 'preset-250')[0].props.onPress();
   });
-  expect(allText(r)).toContain('1,550');
+  expect(allText(r)).toContain('1.6 L');
   expect(allText(r)).toContain('Added 250 ml');
   // Undo stays up for 6 seconds
   await act(async () => {
@@ -80,7 +80,7 @@ test('permission banner when denied', async () => {
   expect(
     r.root.findAll(n => n.props.testID === 'permission-banner').length,
   ).toBeGreaterThan(0);
-  expect(allText(r).some(s => s.startsWith('Next reminder'))).toBe(false);
+  expect(allText(r).some(s => s.startsWith('Next at'))).toBe(false);
   await act(async () => r.unmount());
 });
 
@@ -120,10 +120,10 @@ test('deleting from the menu shows Undo, which restores the drink', async () => 
     .props.testID.slice('more-'.length);
   await act(async () => press(r, `more-${id}`));
   await act(async () => press(r, 'menu-delete'));
-  expect(allText(r)).toContain('800');
+  expect(allText(r)).toContain('800 ml');
   expect(allText(r)).toContain('Deleted 500 ml');
   await act(async () => press(r, 'undo'));
-  expect(allText(r)).toContain('1,300');
+  expect(allText(r)).toContain('1.3 L');
   expect(allText(r)).not.toContain('Deleted 500 ml');
   await act(async () => r.unmount());
 });
@@ -151,6 +151,6 @@ test('editing a drink from the menu changes its amount', async () => {
   expect(input.props.value).toBe('500');
   await act(async () => input.props.onChangeText('750'));
   await act(async () => press(r, 'custom-add'));
-  expect(allText(r)).toContain('1,550');
+  expect(allText(r)).toContain('1.6 L');
   await act(async () => r.unmount());
 });

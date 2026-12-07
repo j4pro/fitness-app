@@ -135,3 +135,75 @@ export function PencilIcon({ size = 18, color }: IconProps) {
     </Svg>
   );
 }
+
+const stroke = (color: string) => ({
+  stroke: color,
+  strokeWidth: 1.8,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  fill: 'none',
+});
+
+export function CupIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" {...stroke(color)} />
+      <Path
+        d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3v2.5"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}
+
+export function GlassIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M6 4h12l-1.5 15a1.5 1.5 0 0 1-1.5 1.3H9a1.5 1.5 0 0 1-1.5-1.3z"
+        {...stroke(color)}
+      />
+      <Path d="M7 10c2 1 3.5-1 5 0s3 1 5 0" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+export function BottleIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M10 3h4v3c0 1 3 2 3 5v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8c0-3 3-4 3-5z"
+        {...stroke(color)}
+      />
+      <Path d="M7 13h10" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+export function PlusIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 5v14M5 12h14" {...stroke(color)} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+export function HomeOutlineIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}
+
+export function UserOutlineIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={12} cy={8.5} r={3.6} {...stroke(color)} />
+      <Path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5" {...stroke(color)} />
+    </Svg>
+  );
+}

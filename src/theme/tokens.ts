@@ -20,11 +20,37 @@ export const tokens = {
     onDarkMuted: '#A3ADA6',
     onDarkTrack: 'rgba(233,238,233,0.1)',
     scrim: 'rgba(26,32,28,0.45)',
+    // Soft-glass direction
+    bgGlow: '#D6E6DA',
+    bgGlow2: '#E4EDE2',
+    glass: 'rgba(255,255,255,0.58)',
+    glassBorder: 'rgba(255,255,255,0.9)',
+    heroTop: '#2F3B33',
+    heroBottom: '#1E2621',
+    waterTop: '#8CC3A2',
+    onDarkSub: '#93A79A',
+    tabInactive: '#7B857D',
+  },
+  shadow: {
+    card: {
+      shadowColor: '#283C2D',
+      shadowOpacity: 0.1,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 8 },
+      elevation: 3,
+    },
+    lifted: {
+      shadowColor: '#1E2822',
+      shadowOpacity: 0.28,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 8 },
+      elevation: 8,
+    },
   },
 
   radius: { card: 24, pill: 999, button: 16 },
   space: { xs: 4, s: 8, m: 12, l: 16, xl: 24 },
-  font: { title: 28, h2: 20, body: 15, small: 12 },
+  font: { title: 30, h2: 20, body: 15, small: 12 },
 } as const;
 
 export type Tokens = typeof tokens;

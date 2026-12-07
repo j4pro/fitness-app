@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BellIcon, DropIcon, SlidersIcon } from '../../components/icons';
+import Svg, {
+  Defs,
+  LinearGradient,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
+import { greeting } from '../../components/greeting';
+import { BellIcon, SlidersIcon } from '../../components/icons';
+import { ScreenBackground } from '../../components/ScreenBackground';
 import { tokens } from '../../theme/tokens';
 import { PermissionBanner } from '../components/PermissionBanner';
-import { ProgressRing } from '../components/ProgressRing';
+import { WaterBottle } from '../components/WaterBottle';
 import { QuickAddRow } from '../components/QuickAddRow';
 import { clockTime, TodayList } from '../components/TodayList';
 import { WeekStrip } from '../components/WeekStrip';
@@ -12,11 +21,11 @@ import { atMinute } from '../day';
 import { useHydrationDeps } from '../HydrationContext';
 import type { DrinkLog } from '../types';
 import { useHydration } from '../useHydration';
-import { formatAmount, formatDuration, formatNumber, mlToOz } from '../units';
+import { formatAmount, formatDuration } from '../units';
 import { CustomAmountSheet } from './CustomAmountSheet';
 import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
-const { color, radius, space, font } = tokens;
+const { color, radius, space, font, shadow } = tokens;
 const UNDO_MS = 6000;
 
 export type HydrationSheet = 'settings' | 'custom' | null;
@@ -32,6 +41,13 @@ export function HydrationScreen() {
   } | null>(null);
   const [editing, setEditing] = useState<DrinkLog | null>(null);
   const unit = h.settings.unit;
+  // Status-bar backdrop fades in only once content scrolls under it.
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const maskOpacity = scrollY.interpolate({
+    inputRange: [0, 24],
+    outputRange: [0, 0.94],
+    extrapolate: 'clamp',
+  });
 
   useEffect(() => {
     if (!toast) {
@@ -58,33 +74,44 @@ export function HydrationScreen() {
     (atMinute(now(), h.settings.wakeEndMin).getTime() - now().getTime()) /
       60_000,
   );
+  const pct = h.goal ? Math.round((h.total / h.goal) * 100) : 0;
+  const remainingText = formatAmount(h.remaining, unit);
   const subline =
     h.remaining === 0
       ? 'Goal reached 🎉'
       : minsLeft > 0
-      ? `${formatAmount(h.remaining, unit)} to go · ${formatDuration(
-          minsLeft,
-        )} left today`
-      : `${formatAmount(h.remaining, unit)} to go today`;
-  const shown = (ml: number) => formatNumber(unit === 'oz' ? mlToOz(ml) : ml);
+      ? `${pct}% · ${remainingText} to go · ${formatDuration(minsLeft)} left`
+      : `${pct}% · ${remainingText} to go`;
 
   return (
     <View testID="hydration-screen" style={styles.screen}>
-      <ScrollView
+      <ScreenBackground />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true },
+        )}
+        scrollEventThrottle={16}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + space.m },
+          {
+            paddingTop: insets.top + space.m,
+            paddingBottom: insets.bottom + 120,
+          },
         ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Hydration</Text>
+          <View>
+            <Text style={styles.hello}>{greeting(now())}</Text>
+            <Text style={styles.title}>Hydration</Text>
+          </View>
           <Pressable
             testID="open-settings"
             accessibilityRole="button"
             accessibilityLabel="Hydration settings"
             onPress={() => setSheet('settings')}
-            style={styles.round}
+            style={({ pressed }) => [styles.round, pressed && styles.pressed]}
           >
             <SlidersIcon color={color.charcoal} />
           </Pressable>
@@ -97,22 +124,45 @@ export function HydrationScreen() {
         ) : null}
 
         <View style={styles.hero}>
-          <ProgressRing progress={h.goal ? h.total / h.goal : 0}>
-            <DropIcon size={20} color={color.accentOnDark} />
-            <Text style={styles.big}>{shown(h.total)}</Text>
-            <Text style={styles.of}>{`of ${shown(h.goal)} ${unit}`}</Text>
-          </ProgressRing>
-          <Text style={[styles.sub, h.remaining > 0 && styles.subAccent]}>
-            {subline}
-          </Text>
-          {h.nextReminderAt ? (
-            <View style={styles.pill}>
-              <BellIcon color={color.onDarkMuted} />
-              <Text style={styles.pillText}>{`Next reminder ${clockTime(
-                h.nextReminderAt,
-              )}`}</Text>
-            </View>
-          ) : null}
+          <Svg style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor={color.heroTop} />
+                <Stop offset="1" stopColor={color.heroBottom} />
+              </LinearGradient>
+              <RadialGradient id="glow" cx="100%" cy="0%" r="60%">
+                <Stop
+                  offset="0"
+                  stopColor={color.accentOnDark}
+                  stopOpacity={0.35}
+                />
+                <Stop
+                  offset="1"
+                  stopColor={color.accentOnDark}
+                  stopOpacity={0}
+                />
+              </RadialGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#hero)" />
+            <Rect width="100%" height="100%" fill="url(#glow)" />
+          </Svg>
+          <WaterBottle progress={h.goal ? h.total / h.goal : 0} />
+          <View style={styles.heroText}>
+            <Text style={styles.kicker}>TODAY</Text>
+            <Text style={styles.big}>{formatAmount(h.total, unit)}</Text>
+            <Text style={styles.of}>{`of ${formatAmount(h.goal, unit)}`}</Text>
+            <Text style={[styles.sub, h.remaining === 0 && styles.subDone]}>
+              {subline}
+            </Text>
+            {h.nextReminderAt ? (
+              <View style={styles.chip}>
+                <BellIcon color={color.onDarkSub} />
+                <Text style={styles.chipText}>{`Next at ${clockTime(
+                  h.nextReminderAt,
+                )}`}</Text>
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <QuickAddRow
@@ -127,10 +177,17 @@ export function HydrationScreen() {
           onDelete={remove}
           onEdit={setEditing}
         />
-      </ScrollView>
+      </Animated.ScrollView>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.statusMask,
+          { height: insets.top, opacity: maskOpacity },
+        ]}
+      />
 
       {toast ? (
-        <View style={styles.toast}>
+        <View style={[styles.toast, { bottom: insets.bottom + 96 }]}>
           <Text style={styles.toastText}>{toast.message}</Text>
           <Pressable
             testID="undo"
@@ -174,72 +231,109 @@ export function HydrationScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   content: {
-    paddingHorizontal: space.l + 4,
+    paddingHorizontal: space.l + 2,
     paddingBottom: space.xl,
-    gap: space.l,
+    gap: space.l - 2,
+  },
+  statusMask: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: color.bg,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: space.s,
   },
+  hello: { fontSize: font.small + 1, fontWeight: '500', color: color.muted },
   title: {
     fontSize: font.title,
     fontWeight: '800',
     color: color.charcoal,
-    letterSpacing: -0.5,
+    letterSpacing: -0.8,
+    marginTop: 2,
   },
   round: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: color.card,
+    borderRadius: 15,
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadow.card,
   },
+  pressed: { opacity: 0.7 },
   hero: {
-    backgroundColor: color.surfaceDark,
-    borderRadius: radius.card + 2,
-    padding: space.l + 4,
+    borderRadius: radius.card + 8,
+    overflow: 'hidden',
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: space.m,
+    gap: space.l + 2,
+    paddingHorizontal: space.l + 4,
+    paddingVertical: space.l + 2,
+    ...shadow.lifted,
+  },
+  heroText: { flex: 1 },
+  kicker: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    color: color.onDarkSub,
   },
   big: {
-    fontSize: 34,
+    fontSize: 36,
     fontWeight: '800',
     color: color.onDark,
-    letterSpacing: -0.5,
+    letterSpacing: -1.2,
+    marginTop: 6,
   },
-  of: { fontSize: font.small + 1, color: color.onDarkMuted },
-  sub: { fontSize: font.body - 1, fontWeight: '600', color: color.onDark },
-  subAccent: { color: color.accentOnDark },
-  pill: {
+  of: { fontSize: font.body - 1, fontWeight: '600', color: color.onDarkSub },
+  sub: {
+    fontSize: font.small + 1,
+    fontWeight: '600',
+    color: color.waterTop,
+    marginTop: space.s,
+  },
+  subDone: { color: color.onDark },
+  chip: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs + 2,
     backgroundColor: color.onDarkTrack,
     borderRadius: radius.pill,
-    paddingHorizontal: space.m,
+    paddingHorizontal: space.m - 1,
     paddingVertical: space.xs + 3,
+    marginTop: space.m,
   },
-  pillText: { fontSize: font.small, color: color.track },
+  chipText: { fontSize: font.small, fontWeight: '600', color: color.onDark },
   toast: {
     position: 'absolute',
-    left: space.l + 4,
-    right: space.l + 4,
+    left: space.l + 2,
+    right: space.l + 2,
     bottom: space.l,
     backgroundColor: color.surfaceDark,
-    borderRadius: radius.pill,
+    borderRadius: radius.card - 4,
     paddingHorizontal: space.l + 4,
     paddingVertical: space.m + 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    ...shadow.lifted,
   },
-  toastText: { color: color.onDark, fontSize: font.body - 1 },
+  toastText: {
+    color: color.onDark,
+    fontSize: font.body - 1,
+    fontWeight: '600',
+  },
   undo: {
     color: color.accentOnDark,
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: font.body - 1,
   },
 });

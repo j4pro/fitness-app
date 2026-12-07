@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DropIcon, MoreIcon } from '../../components/icons';
+import { Glass } from '../../components/Glass';
 import { tokens } from '../../theme/tokens';
 import type { DrinkLog, Unit } from '../types';
 import { formatAmount } from '../units';
 
-const { color, radius, space, font } = tokens;
+const { color, space, font } = tokens;
 
 import { clockTime } from './clockTime';
 import { DrinkActionsSheet } from './DrinkActionsSheet';
@@ -23,7 +24,7 @@ export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
   const [menuFor, setMenuFor] = useState<DrinkLog | null>(null);
 
   return (
-    <View style={styles.card}>
+    <Glass style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.title}>Today</Text>
         <Text style={styles.count}>
@@ -44,7 +45,9 @@ export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
             style={[styles.row, i > 0 && styles.divider]}
           >
             <View style={styles.amount}>
-              <DropIcon size={14} color={color.accent} />
+              <View style={styles.dropTile}>
+                <DropIcon size={15} color={color.accent} />
+              </View>
               <Text style={styles.amountText}>
                 {formatAmount(log.ml, unit)}
               </Text>
@@ -78,42 +81,50 @@ export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
         onDelete={onDelete}
         onClose={() => setMenuFor(null)}
       />
-    </View>
+    </Glass>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: color.card,
-    borderRadius: radius.card,
-    padding: space.l,
+  card: { paddingHorizontal: space.l, paddingVertical: space.m },
+  dropTile: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: color.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: space.s,
   },
-  title: { fontSize: font.body + 2, fontWeight: '700', color: color.charcoal },
+  title: { fontSize: font.body + 2, fontWeight: '800', color: color.charcoal },
   count: { fontSize: font.small + 1, color: color.muted },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     paddingVertical: 10,
   },
-  divider: { borderTopWidth: 1, borderTopColor: color.bg },
-  amount: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  amountText: { fontSize: font.body - 1, color: color.charcoal },
+  divider: { borderTopWidth: 1, borderTopColor: 'rgba(35,42,37,0.06)' },
+  amount: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  amountText: {
+    fontSize: font.body - 1,
+    fontWeight: '700',
+    color: color.charcoal,
+  },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   more: {
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: color.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   morePressed: { opacity: 0.6 },
-  time: { fontSize: font.body - 1, color: color.muted },
+  time: { fontSize: font.small + 1, fontWeight: '500', color: color.muted },
   empty: {
     fontSize: font.body - 1,
     color: color.muted,

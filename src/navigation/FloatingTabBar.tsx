@@ -1,41 +1,45 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   DropIcon,
-  HomeIcon,
-  PersonIcon,
-  SparkleIcon,
+  HomeOutlineIcon,
+  UserOutlineIcon,
 } from '../components/icons';
 import { tokens } from '../theme/tokens';
 
-const { color, radius, space } = tokens;
+const { color, radius, space, shadow } = tokens;
 
-const ICONS: Record<string, typeof HomeIcon> = {
-  Home: HomeIcon,
-  Hydration: DropIcon,
+const TABS: Record<
+  string,
+  {
+    label: string;
+    Icon: (p: { size?: number; color: string }) => React.JSX.Element;
+  }
+> = {
+  Home: { label: 'Home', Icon: HomeOutlineIcon },
+  Hydration: { label: 'Water', Icon: DropIcon },
+  Profile: { label: 'Profile', Icon: UserOutlineIcon },
 };
 
+/** Frosted bar; the active tab lifts out of it as a dark circle. */
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.l) }]}
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.m) }]}
     >
-      <View style={styles.side} accessibilityLabel="Profile">
-        <PersonIcon color={color.charcoal} />
-      </View>
-      <View style={styles.pill}>
+      <View style={styles.bar}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
-          const Icon = ICONS[route.name] ?? HomeIcon;
+          const { label, Icon } = TABS[route.name] ?? TABS.Home;
           return (
             <Pressable
               key={route.key}
               testID={`tab-${route.name}`}
               accessibilityRole="tab"
-              accessibilityLabel={route.name}
+              accessibilityLabel={label}
               accessibilityState={{ selected: focused }}
               onPress={() => {
                 const event = navigation.emit({
@@ -47,51 +51,62 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
                   navigation.navigate(route.name);
                 }
               }}
-              style={[styles.tab, focused && styles.tabActive]}
+              style={styles.item}
             >
-              <Icon color={focused ? color.onAccent : color.muted} />
+              {focused ? (
+                <View style={styles.bubble}>
+                  <Icon size={22} color={color.waterTop} />
+                </View>
+              ) : (
+                <Icon size={22} color={color.tabInactive} />
+              )}
+              <Text style={[styles.label, focused && styles.labelOn]}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}
-      </View>
-      <View style={[styles.side, styles.accent]} accessibilityLabel="Coach">
-        <SparkleIcon color={color.onAccent} />
       </View>
     </View>
   );
 }
 
+const BUBBLE = 54;
+
 const styles = StyleSheet.create({
+  wrap: {
+    paddingHorizontal: space.l + 2,
+    paddingTop: space.l + 4,
+    backgroundColor: 'transparent',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   bar: {
+    height: 66,
+    borderRadius: radius.card + 2,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: space.xl,
-    paddingTop: space.s,
-    backgroundColor: color.bg,
+    alignItems: 'flex-end',
+    paddingBottom: 9,
+    backgroundColor: 'rgba(248,250,247,0.92)',
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    ...shadow.card,
   },
-  side: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.button + 2,
-    backgroundColor: color.card,
+  item: { flex: 1, alignItems: 'center', gap: 4 },
+  bubble: {
+    width: BUBBLE,
+    height: BUBBLE,
+    borderRadius: BUBBLE / 2,
+    marginTop: -30,
+    backgroundColor: color.surfaceDark,
+    borderWidth: 5,
+    borderColor: color.bg,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadow.lifted,
   },
-  accent: { backgroundColor: color.accent },
-  pill: {
-    flexDirection: 'row',
-    backgroundColor: color.track,
-    borderRadius: radius.pill,
-    padding: space.xs,
-    gap: space.xs,
-  },
-  tab: {
-    width: 56,
-    height: 44,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tabActive: { backgroundColor: color.accent },
+  label: { fontSize: 10.5, fontWeight: '600', color: color.tabInactive },
+  labelOn: { color: color.charcoal, fontWeight: '800' },
 });

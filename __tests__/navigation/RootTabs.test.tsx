@@ -56,3 +56,24 @@ test('home card navigates to Hydration', async () => {
     r.root.findAllByProps({ testID: 'hydration-screen' }).length,
   ).toBeGreaterThan(0);
 });
+
+test('the tab bar has Home, Water and Profile, and Profile opens its screen', async () => {
+  const r = await render();
+  const tabs = r.root.findAll(
+    n =>
+      typeof n.props.testID === 'string' &&
+      n.props.testID.startsWith('tab-') &&
+      typeof n.props.onPress === 'function',
+  );
+  expect(tabs.map(t => t.props.accessibilityLabel)).toEqual([
+    'Home',
+    'Water',
+    'Profile',
+  ]);
+  await act(async () => {
+    r.root.findByProps({ testID: 'tab-Profile' }).props.onPress();
+  });
+  expect(
+    r.root.findAll(n => n.props.testID === 'profile-screen').length,
+  ).toBeGreaterThan(0);
+});

@@ -1,10 +1,17 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  BottleIcon,
+  CupIcon,
+  GlassIcon,
+  PlusIcon,
+} from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { Unit } from '../types';
 import { mlToOz, presetsFor } from '../units';
 
-const { color, radius, space, font } = tokens;
+const { color, radius, space, font, shadow } = tokens;
+const ICONS = [CupIcon, GlassIcon, BottleIcon];
 
 interface Props {
   unit: Unit;
@@ -13,27 +20,31 @@ interface Props {
 }
 
 export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
-  const presets = presetsFor(unit);
   return (
     <View style={styles.row}>
-      {presets.map((ml, i) => {
+      {presetsFor(unit).map((ml, i) => {
         const primary = i === 1;
-        const label = unit === 'oz' ? `${mlToOz(ml)} oz` : `${ml}`;
+        const Icon = ICONS[i];
+        const value = unit === 'oz' ? `${mlToOz(ml)}` : `${ml}`;
         return (
           <Pressable
             key={ml}
             testID={`preset-${ml}`}
             accessibilityRole="button"
-            accessibilityLabel={`Add ${label}${unit === 'ml' ? ' ml' : ''}`}
+            accessibilityLabel={`Add ${value} ${unit}`}
             onPress={() => onAdd(ml)}
             style={({ pressed }) => [
-              styles.btn,
-              primary && styles.primary,
+              styles.tile,
+              primary ? styles.primary : styles.glass,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.text, primary && styles.primaryText]}>
-              {primary ? `+${label}` : label}
+            <Icon color={primary ? color.onAccent : color.accent} />
+            <Text style={[styles.value, primary && styles.primaryText]}>
+              {value}
+            </Text>
+            <Text style={[styles.unit, primary && styles.primaryUnit]}>
+              {unit}
             </Text>
           </Pressable>
         );
@@ -42,9 +53,15 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
         testID="custom-amount"
         accessibilityRole="button"
         onPress={onCustom}
-        style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.tile,
+          styles.glass,
+          pressed && styles.pressed,
+        ]}
       >
-        <Text style={styles.text}>Custom</Text>
+        <PlusIcon color={color.charcoal} />
+        <Text style={styles.value}>Custom</Text>
+        <Text style={styles.unit}> </Text>
       </Pressable>
     </View>
   );
@@ -52,15 +69,35 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.s },
-  btn: {
+  tile: {
     flex: 1,
-    backgroundColor: color.card,
-    borderRadius: radius.pill,
-    paddingVertical: 14,
+    borderRadius: radius.card - 4,
+    paddingVertical: space.m,
     alignItems: 'center',
+    gap: 3,
   },
-  primary: { backgroundColor: color.accent },
-  pressed: { opacity: 0.7 },
-  text: { fontSize: font.body - 1, fontWeight: '700', color: color.charcoal },
+  glass: {
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    ...shadow.card,
+  },
+  primary: {
+    backgroundColor: color.accent,
+    shadowColor: color.accent,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  pressed: { transform: [{ scale: 0.96 }], opacity: 0.9 },
+  value: {
+    fontSize: font.body - 1,
+    fontWeight: '800',
+    color: color.charcoal,
+    marginTop: 3,
+  },
   primaryText: { color: color.onAccent },
+  unit: { fontSize: 10.5, fontWeight: '600', color: color.muted },
+  primaryUnit: { color: color.accentSoft },
 });
