@@ -12,17 +12,15 @@ import { atMinute } from '../day';
 import { useHydrationDeps } from '../HydrationContext';
 import { useHydration } from '../useHydration';
 import { formatAmount, formatDuration, formatNumber, mlToOz } from '../units';
+import { CustomAmountSheet } from './CustomAmountSheet';
+import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
 const { color, radius, space, font } = tokens;
 const UNDO_MS = 4000;
 
 export type HydrationSheet = 'settings' | 'custom' | null;
 
-export function HydrationScreen({
-  renderSheet,
-}: {
-  renderSheet?: (sheet: HydrationSheet, close: () => void) => React.ReactNode;
-}) {
+export function HydrationScreen() {
   const h = useHydration();
   const { now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
@@ -129,7 +127,18 @@ export function HydrationScreen({
         </View>
       ) : null}
 
-      {renderSheet?.(sheet, () => setSheet(null))}
+      <HydrationSettingsSheet
+        visible={sheet === 'settings'}
+        settings={h.settings}
+        onSave={next => h.updateSettings(next)}
+        onClose={() => setSheet(null)}
+      />
+      <CustomAmountSheet
+        visible={sheet === 'custom'}
+        unit={unit}
+        onAdd={add}
+        onClose={() => setSheet(null)}
+      />
     </View>
   );
 }
