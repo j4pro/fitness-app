@@ -6,7 +6,14 @@ import {
   type Notifier,
 } from './notifications';
 import { goalReachedCopy, planReminders } from './planner';
-import { addLog, deleteLog, getDay, loadSettings } from './repository';
+import {
+  addLog,
+  deleteLog,
+  getDay,
+  loadSettings,
+  restoreLog,
+  updateLog,
+} from './repository';
 import type { KeyValueStore } from './store';
 import type { DrinkLog } from './types';
 import { actionAmountMl } from './units';
@@ -79,6 +86,28 @@ export async function removeDrink(
   notifier: Notifier = notifications,
 ): Promise<void> {
   deleteLog(store, key, id);
+  await replanSafely(store, now, notifier);
+}
+
+export async function editDrink(
+  store: KeyValueStore,
+  key: string,
+  id: string,
+  ml: number,
+  now: Date,
+  notifier: Notifier = notifications,
+): Promise<void> {
+  updateLog(store, key, id, ml);
+  await replanSafely(store, now, notifier);
+}
+
+export async function restoreDrink(
+  store: KeyValueStore,
+  log: DrinkLog,
+  now: Date,
+  notifier: Notifier = notifications,
+): Promise<void> {
+  restoreLog(store, log);
   await replanSafely(store, now, notifier);
 }
 

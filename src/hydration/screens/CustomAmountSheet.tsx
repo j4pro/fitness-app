@@ -15,6 +15,10 @@ interface Props {
   unit: Unit;
   onAdd(ml: number): void;
   onClose(): void;
+  /** Editing an existing drink: prefill and relabel. */
+  initialMl?: number;
+  title?: string;
+  actionLabel?: string;
 }
 
 export function parseCustomAmount(text: string, unit: Unit): number | null {
@@ -26,13 +30,25 @@ export function parseCustomAmount(text: string, unit: Unit): number | null {
   return ml >= CUSTOM_MIN_ML && ml <= CUSTOM_MAX_ML ? ml : null;
 }
 
-export function CustomAmountSheet({ visible, unit, onAdd, onClose }: Props) {
+export function CustomAmountSheet({
+  visible,
+  unit,
+  onAdd,
+  onClose,
+  initialMl,
+  title = 'Custom amount',
+  actionLabel = 'Add',
+}: Props) {
   const [text, setText] = useState('');
   useEffect(() => {
     if (visible) {
-      setText('');
+      setText(
+        initialMl === undefined
+          ? ''
+          : String(unit === 'oz' ? mlToOz(initialMl) : initialMl),
+      );
     }
-  }, [visible]);
+  }, [visible, initialMl, unit]);
   const ml = parseCustomAmount(text, unit);
   const range =
     unit === 'oz'
@@ -40,7 +56,7 @@ export function CustomAmountSheet({ visible, unit, onAdd, onClose }: Props) {
       : `${CUSTOM_MIN_ML}–${CUSTOM_MAX_ML} ml`;
 
   return (
-    <BottomSheet visible={visible} title="Custom amount" onClose={onClose}>
+    <BottomSheet visible={visible} title={title} onClose={onClose}>
       <View style={styles.field}>
         <TextInput
           testID="custom-input"
@@ -58,7 +74,7 @@ export function CustomAmountSheet({ visible, unit, onAdd, onClose }: Props) {
       <Text style={styles.hint}>{`Between ${range}`}</Text>
       <PrimaryButton
         testID="custom-add"
-        title="Add"
+        title={actionLabel}
         disabled={ml === null}
         onPress={() => {
           if (ml !== null) {

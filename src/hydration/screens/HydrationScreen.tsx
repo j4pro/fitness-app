@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BellIcon, DropIcon, GearIcon } from '../../components/icons';
+import { BellIcon, DropIcon, SlidersIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import { PermissionBanner } from '../components/PermissionBanner';
 import { ProgressRing } from '../components/ProgressRing';
@@ -10,13 +10,14 @@ import { clockTime, TodayList } from '../components/TodayList';
 import { WeekStrip } from '../components/WeekStrip';
 import { atMinute } from '../day';
 import { useHydrationDeps } from '../HydrationContext';
+import type { DrinkLog } from '../types';
 import { useHydration } from '../useHydration';
 import { formatAmount, formatDuration, formatNumber, mlToOz } from '../units';
 import { CustomAmountSheet } from './CustomAmountSheet';
 import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
 const { color, radius, space, font } = tokens;
-const UNDO_MS = 4000;
+const UNDO_MS = 6000;
 
 export type HydrationSheet = 'settings' | 'custom' | null;
 
@@ -25,7 +26,11 @@ export function HydrationScreen() {
   const { now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
   const [sheet, setSheet] = useState<HydrationSheet>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    undo(): Promise<void>;
+  } | null>(null);
+  const [editing, setEditing] = useState<DrinkLog | null>(null);
   const unit = h.settings.unit;
 
   useEffect(() => {
@@ -34,11 +39,19 @@ export function HydrationScreen() {
     }
     const timer = setTimeout(() => setToast(null), UNDO_MS);
     return () => clearTimeout(timer);
-  }, [toast, h.lastAdded]);
+  }, [toast]);
 
   const add = async (ml: number) => {
     await h.add(ml);
-    setToast(`Added ${formatAmount(ml, unit)}`);
+    setToast({ message: `Added ${formatAmount(ml, unit)}`, undo: h.undoLast });
+  };
+
+  const remove = async (log: DrinkLog) => {
+    await h.remove(log.id);
+    setToast({
+      message: `Deleted ${formatAmount(log.ml, unit)}`,
+      undo: () => h.restore(log),
+    });
   };
 
   const minsLeft = Math.round(
@@ -73,7 +86,7 @@ export function HydrationScreen() {
             onPress={() => setSheet('settings')}
             style={styles.round}
           >
-            <GearIcon color={color.charcoal} />
+            <SlidersIcon color={color.charcoal} />
           </Pressable>
         </View>
 
@@ -108,18 +121,24 @@ export function HydrationScreen() {
           onCustom={() => setSheet('custom')}
         />
 
-        <TodayList logs={h.logs} unit={unit} onDelete={id => h.remove(id)} />
+        <TodayList
+          logs={h.logs}
+          unit={unit}
+          onDelete={remove}
+          onEdit={setEditing}
+        />
       </ScrollView>
 
       {toast ? (
         <View style={styles.toast}>
-          <Text style={styles.toastText}>{toast}</Text>
+          <Text style={styles.toastText}>{toast.message}</Text>
           <Pressable
             testID="undo"
             accessibilityRole="button"
             onPress={async () => {
+              const { undo } = toast;
               setToast(null);
-              await h.undoLast();
+              await undo();
             }}
           >
             <Text style={styles.undo}>Undo</Text>
@@ -132,6 +151,15 @@ export function HydrationScreen() {
         settings={h.settings}
         onSave={next => h.updateSettings(next)}
         onClose={() => setSheet(null)}
+      />
+      <CustomAmountSheet
+        visible={editing !== null}
+        unit={unit}
+        initialMl={editing?.ml}
+        title="Edit amount"
+        actionLabel="Save"
+        onAdd={ml => editing && h.edit(editing.id, ml)}
+        onClose={() => setEditing(null)}
       />
       <CustomAmountSheet
         visible={sheet === 'custom'}

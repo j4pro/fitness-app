@@ -74,3 +74,31 @@ export function deleteLog(store: KeyValueStore, key: string, id: string): void {
     putDay(store, key, { ...rec, logs: rec.logs.filter(l => l.id !== id) });
   }
 }
+
+export function updateLog(
+  store: KeyValueStore,
+  key: string,
+  id: string,
+  ml: number,
+): void {
+  const rec = getDay(store, key);
+  if (rec) {
+    putDay(store, key, {
+      ...rec,
+      logs: rec.logs.map(l => (l.id === id ? { ...l, ml: Math.round(ml) } : l)),
+    });
+  }
+}
+
+/** Puts a deleted drink back exactly as it was (used by Undo). */
+export function restoreLog(store: KeyValueStore, log: DrinkLog): void {
+  const key = dayKey(new Date(log.at));
+  const rec = getDay(store, key) ?? {
+    goalMl: loadSettings(store).goalMl,
+    logs: [],
+  };
+  if (rec.logs.some(l => l.id === log.id)) {
+    return;
+  }
+  putDay(store, key, { ...rec, logs: [...rec.logs, log] });
+}

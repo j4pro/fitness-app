@@ -47,8 +47,13 @@ test('screen shows totals and quick add updates them', async () => {
   });
   expect(allText(r)).toContain('1,550');
   expect(allText(r)).toContain('Added 250 ml');
+  // Undo stays up for 6 seconds
   await act(async () => {
-    jest.advanceTimersByTime(4000);
+    jest.advanceTimersByTime(5500);
+  });
+  expect(allText(r)).toContain('Added 250 ml');
+  await act(async () => {
+    jest.advanceTimersByTime(600);
   });
   expect(allText(r)).not.toContain('Added 250 ml');
   await act(async () => r.unmount());
@@ -88,5 +93,64 @@ test('no banner when permission granted', async () => {
   expect(
     r.root.findAll(n => n.props.testID === 'permission-banner'),
   ).toHaveLength(0);
+  await act(async () => r.unmount());
+});
+
+const press = (r: { root: { find: Function } }, id: string) =>
+  (r.root as any)
+    .find(
+      (n: any) =>
+        n.props.testID === id && typeof n.props.onPress === 'function',
+    )
+    .props.onPress();
+
+test('deleting from the menu shows Undo, which restores the drink', async () => {
+  const store = seededStore();
+  const r = await renderWith(<HydrationScreen />, {
+    store,
+    now: () => now,
+    notifier: fakeNotifier(),
+  });
+  const id = (r.root as any)
+    .findAll(
+      (n: any) =>
+        typeof n.props.testID === 'string' &&
+        n.props.testID.startsWith('more-'),
+    )[0]
+    .props.testID.slice('more-'.length);
+  await act(async () => press(r, `more-${id}`));
+  await act(async () => press(r, 'menu-delete'));
+  expect(allText(r)).toContain('800');
+  expect(allText(r)).toContain('Deleted 500 ml');
+  await act(async () => press(r, 'undo'));
+  expect(allText(r)).toContain('1,300');
+  expect(allText(r)).not.toContain('Deleted 500 ml');
+  await act(async () => r.unmount());
+});
+
+test('editing a drink from the menu changes its amount', async () => {
+  const store = seededStore();
+  const r = await renderWith(<HydrationScreen />, {
+    store,
+    now: () => now,
+    notifier: fakeNotifier(),
+  });
+  const id = (r.root as any)
+    .findAll(
+      (n: any) =>
+        typeof n.props.testID === 'string' &&
+        n.props.testID.startsWith('more-'),
+    )[0]
+    .props.testID.slice('more-'.length);
+  await act(async () => press(r, `more-${id}`));
+  await act(async () => press(r, 'menu-edit'));
+  expect(allText(r)).toContain('Edit amount');
+  const input = (r.root as any).find(
+    (n: any) => n.props.testID === 'custom-input' && n.props.onChangeText,
+  );
+  expect(input.props.value).toBe('500');
+  await act(async () => input.props.onChangeText('750'));
+  await act(async () => press(r, 'custom-add'));
+  expect(allText(r)).toContain('1,550');
   await act(async () => r.unmount());
 });

@@ -60,16 +60,18 @@ export function CheckIcon({ size = 16, color }: IconProps) {
   );
 }
 
-export function GearIcon({ size = 18, color }: IconProps) {
+/** Three sliders with knobs: the common "adjust settings" symbol. */
+export function SlidersIcon({ size = 20, color }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={12} r={3.2} stroke={color} strokeWidth={2} />
       <Path
-        d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"
+        d="M4 7h9M17 7h3M4 17h3M11 17h9"
         stroke={color}
         strokeWidth={2}
         strokeLinecap="round"
       />
+      <Circle cx={15} cy={7} r={2.3} stroke={color} strokeWidth={2} />
+      <Circle cx={9} cy={17} r={2.3} stroke={color} strokeWidth={2} />
     </Svg>
   );
 }
@@ -101,6 +103,30 @@ export function TrashIcon({
     >
       <Path
         d="M3.5 6.5h17M9 6.5V4.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7M5.8 6.5l.9 12.2c.1 1 .9 1.8 1.9 1.8h6.8c1 0 1.8-.8 1.9-1.8l.9-12.2M10 10.5v6M14 10.5v6"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function MoreIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={5.5} cy={12} r={1.8} fill={color} />
+      <Circle cx={12} cy={12} r={1.8} fill={color} />
+      <Circle cx={18.5} cy={12} r={1.8} fill={color} />
+    </Svg>
+  );
+}
+
+export function PencilIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"
         stroke={color}
         strokeWidth={2}
         strokeLinecap="round"

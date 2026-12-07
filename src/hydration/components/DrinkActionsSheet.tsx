@@ -1,0 +1,132 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BottomSheet } from '../../components/BottomSheet';
+import { DropIcon, PencilIcon, TrashIcon } from '../../components/icons';
+import { tokens } from '../../theme/tokens';
+import type { DrinkLog, Unit } from '../types';
+import { formatAmount } from '../units';
+import { clockTime } from './clockTime';
+
+const { color, radius, space, font } = tokens;
+
+interface Props {
+  log: DrinkLog | null;
+  unit: Unit;
+  onEdit(log: DrinkLog): void;
+  onDelete(log: DrinkLog): void;
+  onClose(): void;
+}
+
+/** "⋯" menu for one drink: edit its amount or delete it. */
+export function DrinkActionsSheet({
+  log,
+  unit,
+  onEdit,
+  onDelete,
+  onClose,
+}: Props) {
+  const run = (action: (l: DrinkLog) => void) => () => {
+    if (log) {
+      onClose();
+      action(log);
+    }
+  };
+  return (
+    <BottomSheet visible={log !== null} onClose={onClose}>
+      {log ? (
+        <>
+          <View style={styles.chip}>
+            <DropIcon size={14} color={color.accent} />
+            <Text style={styles.chipText}>
+              <Text>{formatAmount(log.ml, unit)}</Text>
+              <Text style={styles.chipTime}>
+                {` · ${clockTime(new Date(log.at))}`}
+              </Text>
+            </Text>
+          </View>
+          <View style={styles.group}>
+            <Pressable
+              testID="menu-edit"
+              accessibilityRole="button"
+              onPress={run(onEdit)}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
+              <View style={styles.icon}>
+                <PencilIcon color={color.charcoal} />
+              </View>
+              <Text style={styles.itemText}>Edit amount</Text>
+            </Pressable>
+            <View style={styles.divider} />
+            <Pressable
+              testID="menu-delete"
+              accessibilityRole="button"
+              onPress={run(onDelete)}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
+              <View style={[styles.icon, styles.iconDanger]}>
+                <TrashIcon color={color.danger} />
+              </View>
+              <Text style={[styles.itemText, styles.danger]}>Delete drink</Text>
+            </Pressable>
+          </View>
+          <Pressable
+            testID="menu-cancel"
+            accessibilityRole="button"
+            onPress={onClose}
+            style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
+          >
+            <Text style={styles.cancelText}>Cancel</Text>
+          </Pressable>
+        </>
+      ) : null}
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+    backgroundColor: color.bg,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.m + 2,
+    paddingVertical: space.s,
+    marginBottom: space.xs,
+  },
+  chipText: {
+    fontSize: font.body - 1,
+    fontWeight: '600',
+    color: color.charcoal,
+  },
+  chipTime: { fontWeight: '500', color: color.muted },
+  group: { backgroundColor: color.bg, borderRadius: radius.button + 4 },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    paddingHorizontal: space.l,
+    paddingVertical: space.m + 2,
+  },
+  icon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: color.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconDanger: { backgroundColor: color.dangerSoft },
+  itemText: { fontSize: font.body, fontWeight: '600', color: color.charcoal },
+  danger: { color: color.danger },
+  divider: { height: 1, backgroundColor: color.track, marginLeft: 62 },
+  cancel: {
+    borderRadius: radius.pill,
+    paddingVertical: space.l - 1,
+    alignItems: 'center',
+    marginTop: space.xs,
+  },
+  cancelText: { fontSize: font.body, fontWeight: '700', color: color.muted },
+  pressed: { opacity: 0.7 },
+});

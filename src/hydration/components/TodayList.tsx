@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { DropIcon, TrashIcon } from '../../components/icons';
+import { DropIcon, MoreIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { DrinkLog, Unit } from '../types';
 import { formatAmount } from '../units';
@@ -8,19 +8,19 @@ import { formatAmount } from '../units';
 const { color, radius, space, font } = tokens;
 
 import { clockTime } from './clockTime';
-import { DeleteDrinkSheet } from './DeleteDrinkSheet';
+import { DrinkActionsSheet } from './DrinkActionsSheet';
 
 export { clockTime };
 
 interface Props {
   logs: DrinkLog[];
   unit: Unit;
-  onDelete(id: string): void;
+  onDelete(log: DrinkLog): void;
+  onEdit(log: DrinkLog): void;
 }
 
-export function TodayList({ logs, unit, onDelete }: Props) {
-  const [pending, setPending] = useState<DrinkLog | null>(null);
-  const confirmDelete = (log: DrinkLog) => setPending(log);
+export function TodayList({ logs, unit, onDelete, onEdit }: Props) {
+  const [menuFor, setMenuFor] = useState<DrinkLog | null>(null);
 
   return (
     <View style={styles.card}>
@@ -39,8 +39,8 @@ export function TodayList({ logs, unit, onDelete }: Props) {
           <Pressable
             key={log.id}
             testID={`log-${log.id}`}
-            onLongPress={() => confirmDelete(log)}
-            accessibilityHint="Long-press to delete"
+            onLongPress={() => setMenuFor(log)}
+            accessibilityHint="Long-press for actions"
             style={[styles.row, i > 0 && styles.divider]}
           >
             <View style={styles.amount}>
@@ -52,30 +52,31 @@ export function TodayList({ logs, unit, onDelete }: Props) {
             <View style={styles.right}>
               <Text style={styles.time}>{clockTime(new Date(log.at))}</Text>
               <Pressable
-                testID={`delete-${log.id}`}
+                testID={`more-${log.id}`}
                 accessibilityRole="button"
-                accessibilityLabel={`Delete ${formatAmount(
+                accessibilityLabel={`More actions for ${formatAmount(
                   log.ml,
                   unit,
                 )} at ${clockTime(new Date(log.at))}`}
                 hitSlop={8}
-                onPress={() => confirmDelete(log)}
+                onPress={() => setMenuFor(log)}
                 style={({ pressed }) => [
-                  styles.trash,
-                  pressed && styles.trashPressed,
+                  styles.more,
+                  pressed && styles.morePressed,
                 ]}
               >
-                <TrashIcon testID="trash-icon" color={color.danger} />
+                <MoreIcon color={color.muted} />
               </Pressable>
             </View>
           </Pressable>
         ))
       )}
-      <DeleteDrinkSheet
-        log={pending}
+      <DrinkActionsSheet
+        log={menuFor}
         unit={unit}
-        onConfirm={onDelete}
-        onClose={() => setPending(null)}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onClose={() => setMenuFor(null)}
       />
     </View>
   );
@@ -103,15 +104,15 @@ const styles = StyleSheet.create({
   amount: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   amountText: { fontSize: font.body - 1, color: color.charcoal },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.m },
-  trash: {
+  more: {
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: color.dangerSoft,
+    backgroundColor: color.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  trashPressed: { opacity: 0.6 },
+  morePressed: { opacity: 0.6 },
   time: { fontSize: font.body - 1, color: color.muted },
   empty: {
     fontSize: font.body - 1,

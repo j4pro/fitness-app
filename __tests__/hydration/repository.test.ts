@@ -3,7 +3,9 @@ import {
   deleteLog,
   getDay,
   loadSettings,
+  restoreLog,
   saveSettings,
+  updateLog,
 } from '../../src/hydration/repository';
 import { createMemoryStore } from '../../src/hydration/store';
 import { totalForDay } from '../../src/hydration/day';
@@ -56,4 +58,24 @@ test('log ids are unique', () => {
   const st = createMemoryStore();
   const at = new Date(2026, 11, 10, 9);
   expect(addLog(st, 100, at).id).not.toBe(addLog(st, 100, at).id);
+});
+
+test('updateLog changes only that drink', () => {
+  const st = createMemoryStore();
+  const a = addLog(st, 250, new Date(2026, 11, 10, 9));
+  addLog(st, 300, new Date(2026, 11, 10, 10));
+  updateLog(st, '2026-12-10', a.id, 500);
+  const day = getDay(st, '2026-12-10')!;
+  expect(day.logs.find(l => l.id === a.id)!.ml).toBe(500);
+  expect(totalForDay(day)).toBe(800);
+});
+
+test('restoreLog puts a deleted drink back with the same id and time', () => {
+  const st = createMemoryStore();
+  const a = addLog(st, 250, new Date(2026, 11, 10, 9));
+  deleteLog(st, '2026-12-10', a.id);
+  restoreLog(st, a);
+  expect(getDay(st, '2026-12-10')!.logs).toEqual([a]);
+  restoreLog(st, a); // restoring twice must not duplicate
+  expect(getDay(st, '2026-12-10')!.logs).toHaveLength(1);
 });

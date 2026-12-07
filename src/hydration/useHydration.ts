@@ -9,7 +9,7 @@ import {
 import { useHydrationDeps } from './HydrationContext';
 import type { Permission } from './notifications';
 import { planReminders } from './planner';
-import { logDrink, removeDrink } from './replan';
+import { editDrink, logDrink, removeDrink, restoreDrink } from './replan';
 import { getDay, loadSettings, saveSettings } from './repository';
 import type { DrinkLog, HydrationSettings } from './types';
 
@@ -31,6 +31,8 @@ export interface HydrationState {
   lastAdded: DrinkLog | null;
   add(ml: number): Promise<void>;
   remove(id: string): Promise<void>;
+  edit(id: string, ml: number): Promise<void>;
+  restore(log: DrinkLog): Promise<void>;
   undoLast(): Promise<void>;
   updateSettings(s: HydrationSettings): Promise<void>;
   requestPermission(): Promise<void>;
@@ -127,6 +129,14 @@ export function useHydration(): HydrationState {
       if (lastAddedRef.current?.id === id) {
         setLastAdded(null);
       }
+      notifyAll();
+    },
+    async edit(id, ml) {
+      await editDrink(store, todayKey, id, ml, clock(), notifier);
+      notifyAll();
+    },
+    async restore(log) {
+      await restoreDrink(store, log, clock(), notifier);
       notifyAll();
     },
     async undoLast() {
