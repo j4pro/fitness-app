@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: color.accent },
   pressed: { opacity: 0.7 },
   text: { fontSize: font.body - 1, fontWeight: '700', color: color.charcoal },
-  primaryText: { color: color.white },
+  primaryText: { color: color.onAccent },
 });

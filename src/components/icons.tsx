@@ -86,16 +86,21 @@ export function BellIcon({ size = 14, color }: IconProps) {
 }
 
 export function TrashIcon({
-  size = 18,
+  size = 17,
   color,
   testID,
 }: IconProps & { testID?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Svg
+      testID={testID}
+      color={color}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
       <Path
-        testID={testID}
-        color={color}
-        d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+        d="M3.5 6.5h17M9 6.5V4.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7M5.8 6.5l.9 12.2c.1 1 .9 1.8 1.9 1.8h6.8c1 0 1.8-.8 1.9-1.8l.9-12.2M10 10.5v6M14 10.5v6"
         stroke={color}
         strokeWidth={2}
         strokeLinecap="round"

@@ -41,5 +41,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.m,
     paddingVertical: space.s,
   },
-  btnText: { color: color.white, fontWeight: '700', fontSize: font.small + 1 },
+  btnText: {
+    color: color.onAccent,
+    fontWeight: '700',
+    fontSize: font.small + 1,
+  },
 });

@@ -15,7 +15,7 @@ const { color, radius, space, font } = tokens;
 
 interface Props {
   visible: boolean;
-  title: string;
+  title?: string;
   onClose(): void;
   children: React.ReactNode;
 }
@@ -42,7 +42,7 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
           style={[styles.sheet, { paddingBottom: insets.bottom + space.l }]}
         >
           <View style={styles.grab} />
-          <Text style={styles.title}>{title}</Text>
+          {title ? <Text style={styles.title}>{title}</Text> : null}
           {children}
         </View>
       </KeyboardAvoidingView>

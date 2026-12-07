@@ -1,5 +1,5 @@
-import React from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DropIcon, TrashIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { DrinkLog, Unit } from '../types';
@@ -7,9 +7,10 @@ import { formatAmount } from '../units';
 
 const { color, radius, space, font } = tokens;
 
-const pad = (n: number) => String(n).padStart(2, '0');
-export const clockTime = (d: Date) =>
-  `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+import { clockTime } from './clockTime';
+import { DeleteDrinkSheet } from './DeleteDrinkSheet';
+
+export { clockTime };
 
 interface Props {
   logs: DrinkLog[];
@@ -18,19 +19,8 @@ interface Props {
 }
 
 export function TodayList({ logs, unit, onDelete }: Props) {
-  const confirmDelete = (log: DrinkLog) =>
-    Alert.alert(
-      'Delete drink?',
-      `${formatAmount(log.ml, unit)} at ${clockTime(new Date(log.at))}`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => onDelete(log.id),
-        },
-      ],
-    );
+  const [pending, setPending] = useState<DrinkLog | null>(null);
+  const confirmDelete = (log: DrinkLog) => setPending(log);
 
   return (
     <View style={styles.card}>
@@ -81,6 +71,12 @@ export function TodayList({ logs, unit, onDelete }: Props) {
           </Pressable>
         ))
       )}
+      <DeleteDrinkSheet
+        log={pending}
+        unit={unit}
+        onConfirm={onDelete}
+        onClose={() => setPending(null)}
+      />
     </View>
   );
 }
@@ -108,9 +104,9 @@ const styles = StyleSheet.create({
   amountText: { fontSize: font.body - 1, color: color.charcoal },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   trash: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 11,
     backgroundColor: color.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',

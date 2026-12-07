@@ -174,7 +174,7 @@ export function RemindersSwitch({
         value={s.remindersEnabled}
         onValueChange={v => onChange({ remindersEnabled: v })}
         trackColor={{ true: color.accent, false: color.track }}
-        thumbColor={color.white}
+        thumbColor={color.onAccent}
       />
     </View>
   );
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: color.charcoal,
   },
-  segTextOn: { color: color.white },
+  segTextOn: { color: color.onAccent },
   chips: { flexDirection: 'row', gap: space.s },
   chip: {
     backgroundColor: color.card,
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: color.charcoal,
   },
-  chipTextOn: { color: color.white },
+  chipTextOn: { color: color.onAccent },
   primary: {
     backgroundColor: color.charcoal,
     borderRadius: radius.pill,
@@ -248,5 +248,9 @@ const styles = StyleSheet.create({
     marginTop: space.xs,
   },
   primaryDisabled: { opacity: 0.4 },
-  primaryText: { color: color.white, fontWeight: '700', fontSize: font.body },
+  primaryText: {
+    color: color.onAccent,
+    fontWeight: '700',
+    fontSize: font.body,
+  },
 });

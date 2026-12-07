@@ -49,13 +49,13 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
               }}
               style={[styles.tab, focused && styles.tabActive]}
             >
-              <Icon color={focused ? color.white : color.muted} />
+              <Icon color={focused ? color.onAccent : color.muted} />
             </Pressable>
           );
         })}
       </View>
       <View style={[styles.side, styles.accent]} accessibilityLabel="Coach">
-        <SparkleIcon color={color.white} />
+        <SparkleIcon color={color.onAccent} />
       </View>
     </View>
   );

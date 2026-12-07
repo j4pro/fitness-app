@@ -85,7 +85,7 @@ export function HydrationScreen() {
 
         <View style={styles.hero}>
           <ProgressRing progress={h.goal ? h.total / h.goal : 0}>
-            <DropIcon size={20} color={color.accent} />
+            <DropIcon size={20} color={color.accentOnDark} />
             <Text style={styles.big}>{shown(h.total)}</Text>
             <Text style={styles.of}>{`of ${shown(h.goal)} ${unit}`}</Text>
           </ProgressRing>
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hero: {
-    backgroundColor: color.charcoal,
+    backgroundColor: color.surfaceDark,
     borderRadius: radius.card + 2,
     padding: space.l + 4,
     alignItems: 'center',
@@ -179,12 +179,12 @@ const styles = StyleSheet.create({
   big: {
     fontSize: 34,
     fontWeight: '800',
-    color: color.white,
+    color: color.onDark,
     letterSpacing: -0.5,
   },
   of: { fontSize: font.small + 1, color: color.onDarkMuted },
-  sub: { fontSize: font.body - 1, fontWeight: '600', color: color.white },
-  subAccent: { color: color.accent },
+  sub: { fontSize: font.body - 1, fontWeight: '600', color: color.onDark },
+  subAccent: { color: color.accentOnDark },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     left: space.l + 4,
     right: space.l + 4,
     bottom: space.l,
-    backgroundColor: color.charcoal,
+    backgroundColor: color.surfaceDark,
     borderRadius: radius.pill,
     paddingHorizontal: space.l + 4,
     paddingVertical: space.m + 2,
@@ -208,6 +208,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  toastText: { color: color.white, fontSize: font.body - 1 },
-  undo: { color: color.accent, fontWeight: '700', fontSize: font.body - 1 },
+  toastText: { color: color.onDark, fontSize: font.body - 1 },
+  undo: {
+    color: color.accentOnDark,
+    fontWeight: '700',
+    fontSize: font.body - 1,
+  },
 });

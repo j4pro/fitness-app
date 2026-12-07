@@ -43,7 +43,7 @@ export function HomeScreen() {
         style={styles.card}
       >
         <View style={styles.iconBubble}>
-          <DropIcon color={color.white} />
+          <DropIcon color={color.onAccent} />
         </View>
         <View style={styles.cardText}>
           <Text style={styles.cardTitle}>Hydration</Text>

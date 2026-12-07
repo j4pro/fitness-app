@@ -31,9 +31,9 @@ export function WeekStrip({ days }: { days: WeekDayStatus[] }) {
             ]}
           >
             {d.isToday ? (
-              <DropIcon size={16} color={color.white} />
+              <DropIcon size={16} color={color.onAccent} />
             ) : d.met ? (
-              <CheckIcon color={color.white} />
+              <CheckIcon color={color.onAccent} />
             ) : null}
           </View>
           <Text style={[styles.pct, d.isToday && styles.pctToday]}>

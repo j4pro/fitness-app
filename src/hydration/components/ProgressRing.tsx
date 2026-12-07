@@ -52,7 +52,7 @@ export function ProgressRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={tokens.color.accent}
+          stroke={tokens.color.accentOnDark}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"

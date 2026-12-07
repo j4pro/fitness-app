@@ -42,7 +42,7 @@ export function SetupScreen() {
       ]}
     >
       <View style={styles.badge}>
-        <DropIcon size={28} color={color.white} />
+        <DropIcon size={28} color={color.onAccent} />
       </View>
       <Text style={styles.title}>Let's set your daily goal</Text>
       <Text style={styles.sub}>
