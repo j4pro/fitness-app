@@ -52,3 +52,7 @@ test('buttons, ring and delete meet the 3:1 minimum', () => {
   expect(contrast(c.danger, c.card)).toBeGreaterThanOrEqual(3);
   expect(contrast(c.danger, c.dangerSoft)).toBeGreaterThanOrEqual(3);
 });
+
+test('text on the soft green pill meets AA', () => {
+  expect(contrast(c.accentDeep, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
+});

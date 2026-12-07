@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { Glass } from '../../components/Glass';
+import { ChartIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
 import type { WeekDayStatus } from '../useHydration';
 
@@ -54,19 +55,27 @@ interface Props {
 }
 
 export function WeekStrip({ days, onOpenDay, onOpenHistory }: Props) {
+  const elapsed = days.filter(d => !d.isFuture).length;
+  const met = days.filter(d => !d.isFuture && d.met).length;
   return (
     <Glass style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.headTitle}>This week</Text>
+        <View>
+          <Text style={styles.headTitle}>This week</Text>
+          <Text style={styles.headSub}>{`${met} of ${elapsed} ${
+            elapsed === 1 ? 'goal' : 'goals'
+          } met`}</Text>
+        </View>
         <Pressable
           testID="open-history"
           accessibilityRole="button"
           accessibilityLabel="Open history"
-          hitSlop={10}
+          hitSlop={8}
           onPress={onOpenHistory}
-          style={({ pressed }) => pressed && styles.pressed}
+          style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
         >
-          <Text style={styles.link}>History ›</Text>
+          <ChartIcon color={color.accentDeep} />
+          <Text style={styles.pillText}>History</Text>
         </Pressable>
       </View>
       <View style={styles.strip}>
@@ -101,7 +110,7 @@ const styles = StyleSheet.create({
   head: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
+    alignItems: 'center',
     paddingHorizontal: space.xs + 2,
     marginBottom: space.s + 2,
   },
@@ -110,7 +119,26 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: color.charcoal,
   },
-  link: { fontSize: font.small + 1, fontWeight: '700', color: color.accent },
+  headSub: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: color.muted,
+    marginTop: 1,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: space.m - 1,
+    paddingVertical: 7,
+    borderRadius: radius.md,
+    backgroundColor: color.accentSoft,
+  },
+  pillText: {
+    fontSize: font.small,
+    fontWeight: '700',
+    color: color.accentDeep,
+  },
   pressed: { opacity: 0.6 },
   strip: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: space.xs + 2 },

@@ -207,3 +207,16 @@ export function UserOutlineIcon({ size = 22, color }: IconProps) {
     </Svg>
   );
 }
+
+export function ChartIcon({ size = 14, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 20v-8M10 20V6M15 20v-9M20 20V9"
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

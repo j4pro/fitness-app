@@ -9,6 +9,8 @@ export const tokens = {
     accent: '#4E8A68',
     accentOnDark: '#6FAE89',
     accentSoft: '#DCE8DF',
+    // Darker green for text/icons on accentSoft (4.7:1, passes AA).
+    accentDeep: '#3A6E52',
     danger: '#B5524A',
     dangerSoft: '#F3E4E1',
     bg: '#EFF2EE',

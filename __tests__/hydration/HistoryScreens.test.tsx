@@ -162,3 +162,27 @@ test('week strip opens past days and history', async () => {
   expect(pressable(r, 'week-2026-12-08').props.disabled).toBe(true);
   await act(async () => r.unmount());
 });
+
+test('week header summarises goals met so far and offers a History pill', async () => {
+  const thu = new Date(2026, 11, 10, 12);
+  const days = weekDays(thu).map((d, i) => ({
+    ...d,
+    pct: d.isFuture ? null : [100, 40, 110, 60][i],
+    met: !d.isFuture && [true, false, true, false][i],
+  }));
+  const r = await renderWith(
+    <WeekStrip days={days} onOpenHistory={jest.fn()} />,
+    {
+      store: createMemoryStore(),
+      now: () => thu,
+      notifier: fakeNotifier(),
+    },
+  );
+  expect(allText(r)).toEqual(
+    expect.arrayContaining(['This week', '2 of 4 goals met', 'History']),
+  );
+  expect(pressable(r, 'open-history').props.accessibilityLabel).toBe(
+    'Open history',
+  );
+  await act(async () => r.unmount());
+});
