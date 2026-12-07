@@ -1,0 +1,43 @@
+import React from 'react';
+import ReactTestRenderer, { act } from 'react-test-renderer';
+import App from '../../App';
+
+jest.useFakeTimers();
+
+async function render() {
+  let r!: ReactTestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = ReactTestRenderer.create(<App />);
+  });
+  current = r;
+  return r;
+}
+
+let current: ReactTestRenderer.ReactTestRenderer | undefined;
+afterEach(async () => {
+  await act(async () => current?.unmount());
+  current = undefined;
+});
+
+const texts = (r: ReactTestRenderer.ReactTestRenderer) =>
+  r.root.findAll(n => (n.type as unknown) === 'Text').map(n =>
+    [n.props.children].flat().join(''),
+  );
+
+test('home shows the hydration card and the tab bar switches to Hydration', async () => {
+  const r = await render();
+  expect(texts(r)).toContain('Hydration');
+  expect(r.root.findAllByProps({ testID: 'hydration-screen' })).toHaveLength(0);
+  await act(async () => {
+    r.root.findByProps({ testID: 'tab-Hydration' }).props.onPress();
+  });
+  expect(r.root.findAllByProps({ testID: 'hydration-screen' }).length).toBeGreaterThan(0);
+});
+
+test('home card navigates to Hydration', async () => {
+  const r = await render();
+  await act(async () => {
+    r.root.findByProps({ testID: 'home-hydration-card' }).props.onPress();
+  });
+  expect(r.root.findAllByProps({ testID: 'hydration-screen' }).length).toBeGreaterThan(0);
+});

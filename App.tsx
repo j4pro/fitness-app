@@ -1,39 +1,18 @@
-import { StatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import React from 'react';
+import { StatusBar } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RootTabs } from './src/navigation/RootTabs';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <View style={[styles.container, isDarkMode && styles.containerDark]}>
-        <Text style={[styles.text, isDarkMode && styles.textDark]}>
-          Hello World
-        </Text>
-      </View>
+      <StatusBar barStyle="dark-content" />
+      <NavigationContainer>
+        <RootTabs />
+      </NavigationContainer>
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffffff',
-  },
-  containerDark: {
-    backgroundColor: '#000000',
-  },
-  text: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#000000',
-  },
-  textDark: {
-    color: '#ffffff',
-  },
-});
 
 export default App;
