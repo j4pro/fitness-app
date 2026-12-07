@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, {
   Circle,
@@ -31,6 +38,53 @@ const STROKE = 7;
 const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 const UNDO_MS = 6000;
+
+/** Slides the day's content in from the side you are moving towards. */
+function DaySlide({
+  dayKey,
+  children,
+}: {
+  dayKey: string;
+  children: React.ReactNode;
+}) {
+  const prev = useRef(dayKey);
+  const t = useRef(new Animated.Value(1)).current;
+  const dir = useRef(0);
+  useEffect(() => {
+    if (prev.current === dayKey) {
+      return;
+    }
+    dir.current = dayKey > prev.current ? 1 : -1;
+    prev.current = dayKey;
+    t.setValue(0);
+    Animated.timing(t, {
+      toValue: 1,
+      duration: 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [dayKey, t]);
+  return (
+    <Animated.View
+      style={[
+        styles.slide,
+        {
+          opacity: t.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }),
+          transform: [
+            {
+              translateX: t.interpolate({
+                inputRange: [0, 1],
+                outputRange: [36 * dir.current, 0],
+              }),
+            },
+          ],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 interface Props {
   dayKey: string;
@@ -102,87 +156,89 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
           />
         </View>
 
-        <View style={styles.hero}>
-          <Svg style={StyleSheet.absoluteFill}>
-            <Defs>
-              <LinearGradient id="dayHero" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor={color.heroTop} />
-                <Stop offset="1" stopColor={color.heroBottom} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#dayHero)" />
-          </Svg>
-          <Svg width={RING} height={RING}>
-            <Circle
-              cx={RING / 2}
-              cy={RING / 2}
-              r={R}
-              fill="none"
-              stroke={color.onDarkTrack}
-              strokeWidth={STROKE}
-            />
-            {progress > 0 ? (
+        <DaySlide dayKey={dayKey}>
+          <View style={styles.hero}>
+            <Svg style={StyleSheet.absoluteFill}>
+              <Defs>
+                <LinearGradient id="dayHero" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={color.heroTop} />
+                  <Stop offset="1" stopColor={color.heroBottom} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#dayHero)" />
+            </Svg>
+            <Svg width={RING} height={RING}>
               <Circle
                 cx={RING / 2}
                 cy={RING / 2}
                 r={R}
                 fill="none"
-                stroke={color.waterTop}
+                stroke={color.onDarkTrack}
                 strokeWidth={STROKE}
-                strokeLinecap="round"
-                strokeDasharray={`${C * progress} ${C}`}
-                transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
               />
-            ) : null}
-            {d.day.met ? (
-              <Path
-                d={`M${RING / 2 - 9} ${RING / 2 + 1}l6 6 13-14`}
-                fill="none"
-                stroke={color.onDark}
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ) : null}
-          </Svg>
-          <View style={styles.heroText}>
-            <Text style={styles.kicker}>TOTAL</Text>
-            <Text style={styles.big}>{formatAmount(d.day.total, unit)}</Text>
-            <Text style={styles.pct}>
-              {`${d.day.pct}% of ${formatAmount(d.day.goal, unit)}`}
-            </Text>
-            {d.day.met ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>Goal met 🎉</Text>
-              </View>
-            ) : null}
+              {progress > 0 ? (
+                <Circle
+                  cx={RING / 2}
+                  cy={RING / 2}
+                  r={R}
+                  fill="none"
+                  stroke={color.waterTop}
+                  strokeWidth={STROKE}
+                  strokeLinecap="round"
+                  strokeDasharray={`${C * progress} ${C}`}
+                  transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+                />
+              ) : null}
+              {d.day.met ? (
+                <Path
+                  d={`M${RING / 2 - 9} ${RING / 2 + 1}l6 6 13-14`}
+                  fill="none"
+                  stroke={color.onDark}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ) : null}
+            </Svg>
+            <View style={styles.heroText}>
+              <Text style={styles.kicker}>TOTAL</Text>
+              <Text style={styles.big}>{formatAmount(d.day.total, unit)}</Text>
+              <Text style={styles.pct}>
+                {`${d.day.pct}% of ${formatAmount(d.day.goal, unit)}`}
+              </Text>
+              {d.day.met ? (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>Goal met 🎉</Text>
+                </View>
+              ) : null}
+            </View>
           </View>
-        </View>
 
-        <Pressable
-          testID="add-past-drink"
-          accessibilityRole="button"
-          onPress={() => setAdding(true)}
-          style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
-        >
-          <PlusIcon size={20} color={color.accent} />
-          <Text style={styles.addText}>Add a drink you forgot</Text>
-        </Pressable>
+          <Pressable
+            testID="add-past-drink"
+            accessibilityRole="button"
+            onPress={() => setAdding(true)}
+            style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
+          >
+            <PlusIcon size={20} color={color.accent} />
+            <Text style={styles.addText}>Add a drink you forgot</Text>
+          </Pressable>
 
-        <TodayList
-          title="Drinks"
-          logs={d.logs}
-          unit={unit}
-          onEdit={setEditing}
-          onDelete={async log => {
-            await d.remove(log.id);
-            setToast({
-              title: `Deleted ${formatAmount(log.ml, unit)}`,
-              icon: 'trash',
-              undo: () => d.restore(log),
-            });
-          }}
-        />
+          <TodayList
+            title="Drinks"
+            logs={d.logs}
+            unit={unit}
+            onEdit={setEditing}
+            onDelete={async log => {
+              await d.remove(log.id);
+              setToast({
+                title: `Deleted ${formatAmount(log.ml, unit)}`,
+                icon: 'trash',
+                undo: () => d.restore(log),
+              });
+            }}
+          />
+        </DaySlide>
       </ScrollView>
 
       {toast ? (
@@ -224,6 +280,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.l - 2 },
+  slide: { gap: space.l - 2 },
   nav: {
     flexDirection: 'row',
     alignItems: 'center',

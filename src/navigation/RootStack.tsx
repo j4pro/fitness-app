@@ -43,7 +43,15 @@ function DayRoute({
 /** Tabs at the root, with History and past days pushed on top. */
 export function RootStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        // Native push: slide in from the right, swipe from anywhere to go back.
+        animation: 'slide_from_right',
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
+      }}
+    >
       <Stack.Screen name="Tabs" component={RootTabs} />
       <Stack.Screen name="History" component={HistoryRoute} />
       <Stack.Screen name="Day" component={DayRoute} />

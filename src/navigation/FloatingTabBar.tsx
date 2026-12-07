@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,20 +24,44 @@ const TABS: Record<
   Profile: { label: 'Profile', Icon: UserOutlineIcon },
 };
 
-/** Edge-to-edge frosted bar; the active tab lifts out of it as a dark circle. */
+/**
+ * Edge-to-edge bar. One raised dark circle glides (spring) to the active tab
+ * and its icon pops in; the tab's own icon slot stays put so labels never jump.
+ */
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const [width, setWidth] = useState(0);
+  const pos = useRef(new Animated.Value(state.index)).current;
+  const pop = useRef(new Animated.Value(1)).current;
+  const pad = Math.max(insets.bottom - 12, 8);
+
+  useEffect(() => {
+    Animated.spring(pos, {
+      toValue: state.index,
+      damping: 16,
+      stiffness: 180,
+      mass: 0.8,
+      useNativeDriver: true,
+    }).start();
+    pop.setValue(0.6);
+    Animated.spring(pop, {
+      toValue: 1,
+      damping: 9,
+      stiffness: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [state.index, pos, pop]);
+
+  const n = state.routes.length;
+  const itemW = width ? (width - space.s * 2) / n : 0;
+  const active = state.routes[state.index];
+  const ActiveIcon = (TABS[active.name] ?? TABS.Home).Icon;
+
   return (
     <View style={styles.wrap}>
-      {/* Edge to edge: the bar runs under the home indicator, its items sit above it. */}
       <View
-        style={[
-          styles.bar,
-          {
-            height: BAR + Math.max(insets.bottom - 12, 8),
-            paddingBottom: Math.max(insets.bottom - 12, 8) + 6,
-          },
-        ]}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        style={[styles.bar, { height: BAR + pad, paddingBottom: pad + 6 }]}
       >
         {state.routes.map((route, index) => {
           const focused = state.index === index;
@@ -61,24 +85,49 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
               }}
               style={styles.item}
             >
-              {focused ? (
-                <View style={styles.bubble}>
-                  <Icon size={22} color={color.waterTop} />
-                </View>
-              ) : (
+              {/* the circle covers the active tab's slot */}
+              <View style={focused && styles.hidden}>
                 <Icon size={22} color={color.tabInactive} />
-              )}
+              </View>
               <Text style={[styles.label, focused && styles.labelOn]}>
                 {label}
               </Text>
             </Pressable>
           );
         })}
+        {width ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.bubble,
+              {
+                bottom: pad + 6 + LABEL_H + 3 + 11 - BUBBLE / 2 + LIFT,
+                transform: [
+                  {
+                    translateX: pos.interpolate({
+                      inputRange: [0, n - 1],
+                      outputRange: [
+                        space.s + itemW / 2 - BUBBLE / 2,
+                        space.s + itemW * (n - 1) + itemW / 2 - BUBBLE / 2,
+                      ],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <Animated.View style={{ transform: [{ scale: pop }] }}>
+              <ActiveIcon size={22} color={color.waterTop} />
+            </Animated.View>
+          </Animated.View>
+        ) : null}
       </View>
     </View>
   );
 }
 
+const LABEL_H = 14;
+const LIFT = 14;
 const BUBBLE = 50;
 const BAR = 58;
 
@@ -101,11 +150,13 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(35,42,37,0.12)',
   },
   item: { flex: 1, alignItems: 'center', gap: 3 },
+  hidden: { opacity: 0 },
   bubble: {
+    position: 'absolute',
+    left: 0,
     width: BUBBLE,
     height: BUBBLE,
     borderRadius: BUBBLE / 2,
-    marginTop: -24,
     backgroundColor: color.surfaceDark,
     borderWidth: 4,
     borderColor: color.card,
@@ -113,6 +164,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow.lifted,
   },
-  label: { fontSize: 11, fontWeight: '600', color: color.tabInactive },
+  label: {
+    fontSize: 11,
+    lineHeight: LABEL_H,
+    fontWeight: '600',
+    color: color.tabInactive,
+  },
   labelOn: { color: color.charcoal, fontWeight: '800' },
 });

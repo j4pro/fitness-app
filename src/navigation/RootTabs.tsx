@@ -43,7 +43,11 @@ const renderTabBar = (props: BottomTabBarProps) => (
 
 export function RootTabs() {
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={renderTabBar}>
+    <Tab.Navigator
+      // Screens shift and cross-fade when switching tabs.
+      screenOptions={{ headerShown: false, animation: 'shift' }}
+      tabBar={renderTabBar}
+    >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Hydration" component={HydrationRoute} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
