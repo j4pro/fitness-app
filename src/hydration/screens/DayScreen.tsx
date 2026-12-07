@@ -82,7 +82,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
         <View style={styles.nav}>
           <RoundButton
             testID="day-prev"
-            label="‹"
+            direction="left"
             accessibilityLabel="Previous day"
             onPress={() => onChangeDay(prevKey)}
           />
@@ -91,7 +91,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
           </Text>
           <RoundButton
             testID="day-next"
-            label="›"
+            direction="right"
             accessibilityLabel="Next day"
             disabled={!canNext}
             onPress={() => onChangeDay(nextKey)}

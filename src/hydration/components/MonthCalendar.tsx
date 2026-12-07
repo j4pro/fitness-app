@@ -42,13 +42,13 @@ export function MonthCalendar({
         <View style={styles.arrows}>
           <RoundButton
             testID="month-prev"
-            label="‹"
+            direction="left"
             accessibilityLabel="Previous month"
             onPress={onPrev}
           />
           <RoundButton
             testID="month-next"
-            label="›"
+            direction="right"
             accessibilityLabel="Next month"
             disabled={!canNext}
             onPress={onNext}

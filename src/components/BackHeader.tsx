@@ -1,9 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { tokens } from '../theme/tokens';
+import { ChevronIcon } from './icons';
 import { Text } from './Text';
 
 const { color, radius, space, font, shadow } = tokens;
+const SIZE = 40;
 
 export function BackHeader({
   title,
@@ -14,28 +16,28 @@ export function BackHeader({
 }) {
   return (
     <View style={styles.row}>
-      <Pressable
+      <RoundButton
         testID="back"
-        accessibilityRole="button"
+        direction="left"
         accessibilityLabel="Back"
         onPress={onBack}
-        style={({ pressed }) => [styles.back, pressed && styles.pressed]}
-      >
-        <Text style={styles.chev}>‹</Text>
-      </Pressable>
-      <Text style={styles.title}>{title}</Text>
+      />
+      <Text style={styles.title} numberOfLines={1}>
+        {title}
+      </Text>
     </View>
   );
 }
 
+/** Glass square holding a drawn chevron, used for back and prev/next. */
 export function RoundButton({
-  label,
+  direction,
   onPress,
   disabled,
   testID,
   accessibilityLabel,
 }: {
-  label: string;
+  direction: 'left' | 'right';
   onPress(): void;
   disabled?: boolean;
   testID: string;
@@ -48,14 +50,15 @@ export function RoundButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
+      hitSlop={6}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.back,
+        styles.button,
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
-      <Text style={styles.chev}>{label}</Text>
+      <ChevronIcon direction={direction} color={color.charcoal} />
     </Pressable>
   );
 }
@@ -67,9 +70,9 @@ const styles = StyleSheet.create({
     gap: space.m,
     marginTop: space.s,
   },
-  back: {
-    width: 40,
-    height: 40,
+  button: {
+    width: SIZE,
+    height: SIZE,
     borderRadius: radius.button,
     backgroundColor: color.glass,
     borderWidth: 1,
@@ -78,18 +81,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow.card,
   },
-  chev: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: color.charcoal,
-    marginTop: -2,
-  },
   title: {
-    fontSize: font.title - 2,
+    flex: 1,
+    fontSize: font.title - 4,
     fontWeight: '800',
     color: color.charcoal,
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
   },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: 0.6, transform: [{ scale: 0.95 }] },
   disabled: { opacity: 0.35 },
 });
