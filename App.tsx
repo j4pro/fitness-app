@@ -5,6 +5,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HydrationProvider } from './src/hydration/HydrationContext';
 import { SetupScreen } from './src/hydration/screens/SetupScreen';
 import { useHydration } from './src/hydration/useHydration';
+import {
+  flushPendingNavigation,
+  navigationRef,
+} from './src/navigation/navigationRef';
 import { RootTabs } from './src/navigation/RootTabs';
 
 /** Shows first-run setup until it is done, then the tabs. */
@@ -14,7 +18,7 @@ export function Root() {
     return <SetupScreen />;
   }
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
       <RootTabs />
     </NavigationContainer>
   );

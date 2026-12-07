@@ -121,3 +121,45 @@ test('replan registers the notification category for the current unit', async ()
   expect(f.n.ensureSetup).toHaveBeenCalledWith('oz');
   expect(f.n.applyPlan).toHaveBeenCalledWith(expect.any(Array), 'oz');
 });
+
+test('re-plans never overlap and the last one wins', async () => {
+  const st = seeded();
+  const f = fakeNotifier();
+  let inFlight = 0;
+  let maxInFlight = 0;
+  f.n.applyPlan.mockImplementation(async (plan: PlannedReminder[]) => {
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    inFlight--;
+    f.plans.push(plan);
+    return 'scheduled';
+  });
+  await Promise.all([
+    logDrink(st, 250, t(12), f.n),
+    logDrink(st, 2250, t(12, 1), f.n),
+  ]);
+  expect(maxInFlight).toBe(1);
+  expect(f.lastPlan().some(r => r.id.includes('2026-12-10'))).toBe(false);
+});
+
+test('logging still saves when notifications fail', async () => {
+  const st = seeded();
+  const f = fakeNotifier();
+  f.n.showNow.mockRejectedValue(new Error('display failed'));
+  f.n.applyPlan.mockRejectedValue(new Error('schedule failed'));
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await expect(logDrink(st, 2500, t(12), f.n)).resolves.toBeDefined();
+  expect(totalForDay(getDay(st, '2026-12-10'))).toBe(2500);
+  await expect(
+    removeDrink(
+      st,
+      '2026-12-10',
+      getDay(st, '2026-12-10')!.logs[0].id,
+      t(12, 5),
+      f.n,
+    ),
+  ).resolves.toBeUndefined();
+  expect(totalForDay(getDay(st, '2026-12-10'))).toBe(0);
+  warn.mockRestore();
+});

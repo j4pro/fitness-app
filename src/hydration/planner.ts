@@ -50,7 +50,7 @@ export function planReminders(input: {
 }): PlannedReminder[] {
   const { settings, today, now } = input;
   const daysAhead = input.daysAhead ?? 2;
-  if (!settings.remindersEnabled) {
+  if (!settings.remindersEnabled || !settings.setupDone) {
     return [];
   }
   const out: PlannedReminder[] = [];

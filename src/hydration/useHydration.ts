@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
 import {
   dayKey,
   remainingMl,
@@ -10,12 +9,7 @@ import {
 import { useHydrationDeps } from './HydrationContext';
 import type { Permission } from './notifications';
 import { planReminders } from './planner';
-import {
-  handleNotificationEvent,
-  logDrink,
-  removeDrink,
-  replan,
-} from './replan';
+import { logDrink, removeDrink } from './replan';
 import { getDay, loadSettings, saveSettings } from './repository';
 import type { DrinkLog, HydrationSettings } from './types';
 
@@ -42,15 +36,18 @@ export interface HydrationState {
   requestPermission(): Promise<void>;
 }
 
-// Every mounted hook re-reads storage when any of them writes.
-const listeners = new Set<() => void>();
-const notifyAll = () => listeners.forEach(l => l());
-
 export function useHydration(): HydrationState {
-  const { store, now: clock, notifier } = useHydrationDeps();
+  const {
+    store,
+    now: clock,
+    notifier,
+    permission,
+    sync,
+    notifyAll,
+    addListener,
+  } = useHydrationDeps();
   const [, setVersion] = useState(0);
   const [now, setNow] = useState(clock);
-  const [permission, setPermission] = useState<Permission>('undetermined');
   const [lastAdded, setLastAddedState] = useState<DrinkLog | null>(null);
   const lastAddedRef = useRef<DrinkLog | null>(null);
   const setLastAdded = useCallback((log: DrinkLog | null) => {
@@ -59,50 +56,21 @@ export function useHydration(): HydrationState {
   }, []);
   const keyRef = useRef(dayKey(now));
 
-  const refresh = useCallback(() => {
-    setNow(clock());
-    setVersion(v => v + 1);
-  }, [clock]);
-
-  const sync = useCallback(async () => {
-    await replan(store, clock(), notifier);
-    setPermission(await notifier.getPermission());
-    refresh();
-  }, [store, clock, notifier, refresh]);
-
-  useEffect(() => {
-    listeners.add(refresh);
-    return () => {
-      listeners.delete(refresh);
-    };
-  }, [refresh]);
-
-  useEffect(() => {
-    sync();
-    const appState = AppState.addEventListener('change', s => {
-      if (s === 'active') {
-        sync();
-      }
-    });
-    const timer = setInterval(() => {
-      const key = dayKey(clock());
-      if (key !== keyRef.current) {
-        keyRef.current = key;
-        setLastAdded(null);
-        sync();
-      } else {
-        setNow(clock());
-      }
-    }, 60_000);
-    const unsubscribe = notifier.subscribe?.(event =>
-      handleNotificationEvent(event, store, clock(), notifier).then(notifyAll),
-    );
-    return () => {
-      appState.remove();
-      clearInterval(timer);
-      unsubscribe?.();
-    };
-  }, [sync, clock, notifier, store, setLastAdded]);
+  // Re-read storage and the clock whenever the provider says something changed.
+  useEffect(
+    () =>
+      addListener(() => {
+        const next = clock();
+        const key = dayKey(next);
+        if (key !== keyRef.current) {
+          keyRef.current = key;
+          setLastAdded(null);
+        }
+        setNow(next);
+        setVersion(v => v + 1);
+      }),
+    [addListener, clock, setLastAdded],
+  );
 
   const settings = loadSettings(store);
   const todayKey = dayKey(now);
@@ -178,10 +146,13 @@ export function useHydration(): HydrationState {
     async updateSettings(s) {
       saveSettings(store, s, clock());
       await sync();
-      notifyAll();
     },
     async requestPermission() {
-      await notifier.requestPermission();
+      try {
+        await notifier.requestPermission();
+      } catch (e) {
+        console.warn('Could not request notification permission', e);
+      }
       await sync();
     },
   };

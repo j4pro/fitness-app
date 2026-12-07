@@ -18,6 +18,9 @@ export function fakeNotifier(permission: Permission = 'granted') {
     ),
     showNow: jest.fn(async (_title: string, _body: string) => {}),
     cancel: jest.fn(async (_id: string) => {}),
+    getInitialNotification: jest.fn(
+      async (): Promise<{ pressActionId?: string } | null> => null,
+    ),
     subscribe: jest.fn(
       (_handler: (event: { type: number; detail: object }) => void) => () => {},
     ),

@@ -28,6 +28,8 @@ export interface Notifier {
   ): Promise<'scheduled' | 'denied'>;
   showNow(title: string, body: string): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** The notification (if any) whose tap launched the app. */
+  getInitialNotification?(): Promise<{ pressActionId?: string } | null>;
   /** Listen for notification events while the app is in the foreground. */
   subscribe?(
     handler: (event: { type: number; detail: object }) => void,
@@ -122,6 +124,11 @@ export const notifications: Notifier = {
 
   async cancel(id) {
     await notifee.cancelNotification(id);
+  },
+
+  async getInitialNotification() {
+    const initial = await notifee.getInitialNotification();
+    return initial ? { pressActionId: initial.pressAction?.id } : null;
   },
 
   subscribe(handler) {

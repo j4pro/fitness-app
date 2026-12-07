@@ -11,19 +11,41 @@ import type { KeyValueStore } from './store';
 import type { DrinkLog } from './types';
 import { actionAmountMl } from './units';
 
-export async function replan(
+// Re-plans run one at a time, each reading storage when it starts, so a slower
+// earlier run can never overwrite the schedule a later one produced.
+let queue: Promise<unknown> = Promise.resolve();
+
+export function replan(
   store: KeyValueStore,
   now: Date,
   notifier: Notifier = notifications,
 ): Promise<'scheduled' | 'denied'> {
-  const settings = loadSettings(store);
-  const plan = planReminders({
-    settings,
-    today: getDay(store, dayKey(now)),
-    now,
+  const run = queue.then(async () => {
+    const settings = loadSettings(store);
+    const plan = planReminders({
+      settings,
+      today: getDay(store, dayKey(now)),
+      now,
+    });
+    await notifier.ensureSetup(settings.unit);
+    return notifier.applyPlan(plan, settings.unit);
   });
-  await notifier.ensureSetup(settings.unit);
-  return notifier.applyPlan(plan, settings.unit);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** Like replan, but a notification failure never breaks the caller's flow. */
+export async function replanSafely(
+  store: KeyValueStore,
+  now: Date,
+  notifier: Notifier = notifications,
+): Promise<'scheduled' | 'denied' | 'failed'> {
+  try {
+    return await replan(store, now, notifier);
+  } catch (e) {
+    console.warn('Could not schedule hydration reminders', e);
+    return 'failed';
+  }
 }
 
 export async function logDrink(
@@ -39,9 +61,13 @@ export async function logDrink(
   const after = totalForDay(day);
   if (before < day.goalMl && after >= day.goalMl) {
     const copy = goalReachedCopy(after, loadSettings(store).unit);
-    await notifier.showNow(copy.title, copy.body);
+    try {
+      await notifier.showNow(copy.title, copy.body);
+    } catch (e) {
+      console.warn('Could not show goal notification', e);
+    }
   }
-  await replan(store, now, notifier);
+  await replanSafely(store, now, notifier);
   return log;
 }
 
@@ -53,7 +79,7 @@ export async function removeDrink(
   notifier: Notifier = notifications,
 ): Promise<void> {
   deleteLog(store, key, id);
-  await replan(store, now, notifier);
+  await replanSafely(store, now, notifier);
 }
 
 export interface NotificationEventLike {

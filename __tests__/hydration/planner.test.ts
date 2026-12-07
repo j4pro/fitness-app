@@ -112,3 +112,13 @@ test('goalReachedCopy', () => {
     body: 'You drank 2.6 L today. Nice work!',
   });
 });
+
+test('nothing is planned before first-run setup is done', () => {
+  expect(
+    planReminders({
+      settings: { ...s, setupDone: false },
+      today: undefined,
+      now: t(7),
+    }),
+  ).toEqual([]);
+});
