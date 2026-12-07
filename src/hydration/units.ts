@@ -41,3 +41,11 @@ export function presetsFor(unit: Unit): number[] {
 export function actionAmountMl(unit: Unit): number {
   return unit === 'oz' ? ozToMl(8) : 250;
 }
+
+const CONTAINERS = ['Cup', 'Glass', 'Bottle'];
+
+/** Name a drink by the quick-add preset it matches, else "Custom". */
+export function containerName(ml: number, unit: Unit): string {
+  const i = presetsFor(unit).indexOf(ml);
+  return i >= 0 ? CONTAINERS[i] : 'Custom';
+}

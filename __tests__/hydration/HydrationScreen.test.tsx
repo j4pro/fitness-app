@@ -40,7 +40,7 @@ test('screen shows totals and quick add updates them', async () => {
   expect(t).toContain('of 2.5 L');
   expect(t).toContain('52% · 1.2 L to go · 7 h left');
   expect(t).toContain('Next at 15:40');
-  expect(t).toContain('4 drinks');
+  expect(t).toContain('4 drinks · 1.3 L');
 
   await act(async () => {
     byTestId(r, 'preset-250')[0].props.onPress();

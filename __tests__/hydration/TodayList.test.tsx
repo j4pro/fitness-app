@@ -77,3 +77,32 @@ test('Cancel and long-press', () => {
   expect(menuOpen(r)).toBe(false);
   expect(onDelete).not.toHaveBeenCalled();
 });
+
+test('timeline shows container, time and a running total, newest first', () => {
+  const logs = [
+    { id: 'b', ml: 500, at: new Date(2026, 11, 10, 13, 40).getTime() },
+    { id: 'a', ml: 250, at: new Date(2026, 11, 10, 11, 5).getTime() },
+  ];
+  let r!: ReactTestRenderer.ReactTestRenderer;
+  act(() => {
+    r = ReactTestRenderer.create(
+      <TodayList
+        logs={logs}
+        unit="ml"
+        onDelete={jest.fn()}
+        onEdit={jest.fn()}
+      />,
+    );
+  });
+  const t = texts(r);
+  expect(t).toContain('2 drinks · 750 ml');
+  expect(t).toEqual(
+    expect.arrayContaining(['Bottle', 'Glass', '13:40', '11:05']),
+  );
+  expect(r.root.find(n => n.props.testID === 'running-b').props.children).toBe(
+    '750 ml',
+  );
+  expect(r.root.find(n => n.props.testID === 'running-a').props.children).toBe(
+    '250 ml',
+  );
+});

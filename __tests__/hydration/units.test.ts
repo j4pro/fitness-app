@@ -1,5 +1,6 @@
 import {
   actionAmountMl,
+  containerName,
   formatAmount,
   formatDuration,
   formatNumber,
@@ -38,4 +39,12 @@ test('presets', () => {
 test('notification action amount', () => {
   expect(actionAmountMl('ml')).toBe(250);
   expect(actionAmountMl('oz')).toBe(237);
+});
+
+test('containerName follows the quick-add presets', () => {
+  expect(containerName(150, 'ml')).toBe('Cup');
+  expect(containerName(250, 'ml')).toBe('Glass');
+  expect(containerName(500, 'ml')).toBe('Bottle');
+  expect(containerName(300, 'ml')).toBe('Custom');
+  expect(containerName(237, 'oz')).toBe('Glass');
 });

@@ -28,6 +28,7 @@ export const tokens = {
     heroTop: '#2F3B33',
     heroBottom: '#1E2621',
     waterTop: '#8CC3A2',
+    waterPale: '#A9C9B4',
     onDarkSub: '#93A79A',
     tabInactive: '#7B857D',
   },
