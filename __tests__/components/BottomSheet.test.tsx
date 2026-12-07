@@ -54,3 +54,29 @@ test('drag release: far or fast closes, a small slow drag springs back', () => {
   expect(shouldDismiss(50, 1.4)).toBe(true); // quick flick
   expect(shouldDismiss(-30, 2)).toBe(false); // flicking upwards never closes
 });
+
+test('onDismissed fires only once the native modal is gone, so the next sheet can open', async () => {
+  const onDismissed = jest.fn();
+  const tree = (visible: boolean) => (
+    <BottomSheet
+      visible={visible}
+      onClose={jest.fn()}
+      onDismissed={onDismissed}
+    >
+      <Text>Body</Text>
+    </BottomSheet>
+  );
+  let r!: ReactTestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = ReactTestRenderer.create(tree(true));
+  });
+  await act(async () => r.update(tree(false)));
+  await act(async () => {
+    jest.advanceTimersByTime(600);
+  });
+  expect(onDismissed).not.toHaveBeenCalled(); // iOS hasn't finished dismissing yet
+  const modal = r.root.find(n => typeof n.props.onDismiss === 'function');
+  await act(async () => modal.props.onDismiss());
+  expect(onDismissed).toHaveBeenCalledTimes(1);
+  await act(async () => r.unmount());
+});

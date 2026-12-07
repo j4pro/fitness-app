@@ -201,6 +201,15 @@ test('editing a drink from the menu changes its amount', async () => {
     .props.testID.slice('more-'.length);
   await act(async () => press(r, `more-${id}`));
   await act(async () => press(r, 'menu-edit'));
+  // The editor opens once the menu has fully dismissed.
+  await act(async () => {
+    jest.advanceTimersByTime(400);
+  });
+  await act(async () =>
+    (r.root as any)
+      .find((n: any) => n.props.testID === 'drink-menu' && n.props.onDismiss)
+      .props.onDismiss(),
+  );
   expect(allText(r)).toContain('Edit amount');
   const input = (r.root as any).find(
     (n: any) => n.props.testID === 'custom-input' && n.props.onChangeText,

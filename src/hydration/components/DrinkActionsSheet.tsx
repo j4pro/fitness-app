@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -26,14 +26,33 @@ export function DrinkActionsSheet({
   onDelete,
   onClose,
 }: Props) {
-  const run = (action: (l: DrinkLog) => void) => () => {
+  // Editing opens another sheet, so it must wait until this one is fully gone.
+  const pending = useRef<(() => void) | null>(null);
+  const edit = () => {
     if (log) {
+      const target = log;
+      pending.current = () => onEdit(target);
       onClose();
-      action(log);
     }
   };
+  const remove = () => {
+    if (log) {
+      onClose();
+      onDelete(log);
+    }
+  };
+
   return (
-    <BottomSheet visible={log !== null} onClose={onClose}>
+    <BottomSheet
+      testID="drink-menu"
+      visible={log !== null}
+      onClose={onClose}
+      onDismissed={() => {
+        const next = pending.current;
+        pending.current = null;
+        next?.();
+      }}
+    >
       {log ? (
         <>
           <View style={styles.chip}>
@@ -49,7 +68,7 @@ export function DrinkActionsSheet({
             <Pressable
               testID="menu-edit"
               accessibilityRole="button"
-              onPress={run(onEdit)}
+              onPress={edit}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
               <View style={styles.icon}>
@@ -61,7 +80,7 @@ export function DrinkActionsSheet({
             <Pressable
               testID="menu-delete"
               accessibilityRole="button"
-              onPress={run(onDelete)}
+              onPress={remove}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
               <View style={[styles.icon, styles.iconDanger]}>

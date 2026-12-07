@@ -23,6 +23,13 @@ interface Props {
   visible: boolean;
   title?: string;
   onClose(): void;
+  /**
+   * Called once the sheet is completely gone (native modal dismissed). Open a
+   * follow-up sheet from here: iOS refuses to present a second modal while
+   * one is still on screen, leaving an invisible overlay that blocks taps.
+   */
+  onDismissed?(): void;
+  testID?: string;
   children: React.ReactNode;
 }
 
@@ -36,7 +43,14 @@ export function shouldDismiss(dy: number, vy: number): boolean {
  * and an exit animation that keeps the last content visible while it slides
  * away.
  */
-export function BottomSheet({ visible, title, onClose, children }: Props) {
+export function BottomSheet({
+  visible,
+  title,
+  onClose,
+  onDismissed,
+  testID,
+  children,
+}: Props) {
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
   const lastChildren = useRef(children);
@@ -48,6 +62,8 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
   const drag = useRef(new Animated.Value(0)).current;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const onDismissedRef = useRef(onDismissed);
+  onDismissedRef.current = onDismissed;
 
   useEffect(() => {
     if (visible) {
@@ -80,7 +96,12 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
           easing: Easing.in(Easing.cubic),
           useNativeDriver: true,
         }),
-      ]).start(() => setMounted(false));
+      ]).start(() => {
+        setMounted(false);
+        if (Platform.OS !== 'ios') {
+          onDismissedRef.current?.();
+        }
+      });
     }
     // `mounted` is read, not tracked: only `visible` drives the animation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,9 +129,6 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
     }),
   ).current;
 
-  if (!mounted) {
-    return null;
-  }
   const translateY = Animated.add(y, drag);
   const dim = Animated.multiply(
     fade,
@@ -122,7 +140,19 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
   );
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose}>
+    // Stays mounted (visible=false) after closing so iOS can report onDismiss.
+    <Modal
+      testID={testID}
+      visible={mounted}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      onDismiss={() => {
+        if (Platform.OS === 'ios') {
+          onDismissedRef.current?.();
+        }
+      }}
+    >
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

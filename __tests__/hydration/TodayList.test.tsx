@@ -58,13 +58,19 @@ test('Delete drink deletes right away and closes the menu', () => {
   expect(menuOpen(r)).toBe(false);
 });
 
-test('Edit amount hands the drink to the editor', () => {
+test('Edit amount opens the editor only after the menu has fully dismissed', () => {
+  // Opening a second sheet while the first is still on screen makes iOS refuse
+  // it and leaves an invisible overlay that blocks every tap.
   const { r, onEdit, onDelete } = render();
   act(() => pressable(r, 'more-a1').props.onPress());
   act(() => pressable(r, 'menu-edit').props.onPress());
+  expect(onEdit).not.toHaveBeenCalled();
+  afterExit();
+  expect(onEdit).not.toHaveBeenCalled();
+  const modal = r.root.find(n => typeof n.props.onDismiss === 'function');
+  act(() => modal.props.onDismiss());
   expect(onEdit).toHaveBeenCalledWith(log);
   expect(onDelete).not.toHaveBeenCalled();
-  afterExit();
   expect(menuOpen(r)).toBe(false);
 });
 
