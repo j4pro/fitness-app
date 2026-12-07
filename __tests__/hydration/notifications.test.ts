@@ -1,4 +1,4 @@
-import notifee, { AuthorizationStatus } from '@notifee/react-native';
+import notifee, { AlarmType, AuthorizationStatus } from '@notifee/react-native';
 import { notifications } from '../../src/hydration/notifications';
 import type { PlannedReminder } from '../../src/hydration/planner';
 
@@ -42,6 +42,10 @@ test('applyPlan cancels only hydration triggers then schedules', async () => {
     pressAction: { id: 'quick-log' },
   });
   expect(trigger.timestamp).toBe(plan[0].fireAt.getTime());
+  // inexact alarm: no SCHEDULE_EXACT_ALARM permission needed on Android 12+
+  expect(trigger.alarmManager).toEqual({
+    type: AlarmType.SET_AND_ALLOW_WHILE_IDLE,
+  });
 });
 
 test('applyPlan with permission denied cancels but schedules nothing', async () => {

@@ -1,6 +1,7 @@
 // The only module that talks to Notifee. Swap the implementation here if the
 // notification library ever changes; the rest of the app uses `Notifier`.
 import notifee, {
+  AlarmType,
   AndroidImportance,
   AuthorizationStatus,
   TriggerType,
@@ -104,7 +105,7 @@ export const notifications: Notifier = {
         {
           type: TriggerType.TIMESTAMP,
           timestamp: r.fireAt.getTime(),
-          alarmManager: { allowWhileIdle: true },
+          alarmManager: { type: AlarmType.SET_AND_ALLOW_WHILE_IDLE },
         },
       );
     }
