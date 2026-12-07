@@ -2,7 +2,12 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DropIcon, HomeIcon, PersonIcon, SparkleIcon } from '../components/icons';
+import {
+  DropIcon,
+  HomeIcon,
+  PersonIcon,
+  SparkleIcon,
+} from '../components/icons';
 import { tokens } from '../theme/tokens';
 
 const { color, radius, space } = tokens;
@@ -15,7 +20,9 @@ const ICONS: Record<string, typeof HomeIcon> = {
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.l) }]}>
+    <View
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.l) }]}
+    >
       <View style={styles.side} accessibilityLabel="Profile">
         <PersonIcon color={color.charcoal} />
       </View>
@@ -40,7 +47,8 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
                   navigation.navigate(route.name);
                 }
               }}
-              style={[styles.tab, focused && styles.tabActive]}>
+              style={[styles.tab, focused && styles.tabActive]}
+            >
               <Icon color={focused ? color.white : color.muted} />
             </Pressable>
           );

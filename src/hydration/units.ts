@@ -22,7 +22,9 @@ export function formatAmount(ml: number, unit: Unit): string {
     return `${Math.round(ml)} ml`;
   }
   const litres = Math.round(ml / 100) / 10;
-  return `${Number.isInteger(litres) ? litres.toFixed(0) : litres.toFixed(1)} L`;
+  return `${
+    Number.isInteger(litres) ? litres.toFixed(0) : litres.toFixed(1)
+  } L`;
 }
 
 export function formatDuration(minutes: number): string {

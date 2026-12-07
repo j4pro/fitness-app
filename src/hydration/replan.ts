@@ -1,5 +1,10 @@
 import { dayKey, totalForDay } from './day';
-import { EventType, notifications, QUICK_LOG_ACTION, type Notifier } from './notifications';
+import {
+  EventType,
+  notifications,
+  QUICK_LOG_ACTION,
+  type Notifier,
+} from './notifications';
 import { goalReachedCopy, planReminders } from './planner';
 import { addLog, deleteLog, getDay, loadSettings } from './repository';
 import type { KeyValueStore } from './store';
@@ -12,7 +17,11 @@ export async function replan(
   notifier: Notifier = notifications,
 ): Promise<'scheduled' | 'denied'> {
   const settings = loadSettings(store);
-  const plan = planReminders({ settings, today: getDay(store, dayKey(now)), now });
+  const plan = planReminders({
+    settings,
+    today: getDay(store, dayKey(now)),
+    now,
+  });
   await notifier.ensureSetup(settings.unit);
   return notifier.applyPlan(plan, settings.unit);
 }
@@ -51,7 +60,10 @@ export interface NotificationEventLike {
   type: number;
   detail: {
     pressAction?: { id: string };
-    notification?: { id?: string; data?: Record<string, string | number | object> };
+    notification?: {
+      id?: string;
+      data?: Record<string, string | number | object>;
+    };
   };
 }
 
@@ -61,11 +73,15 @@ export async function handleNotificationEvent(
   now: Date,
   notifier: Notifier = notifications,
 ): Promise<void> {
-  if (event.type !== EventType.ACTION_PRESS || event.detail.pressAction?.id !== QUICK_LOG_ACTION) {
+  if (
+    event.type !== EventType.ACTION_PRESS ||
+    event.detail.pressAction?.id !== QUICK_LOG_ACTION
+  ) {
     return;
   }
   const n = event.detail.notification;
-  const amount = Number(n?.data?.amountMl) || actionAmountMl(loadSettings(store).unit);
+  const amount =
+    Number(n?.data?.amountMl) || actionAmountMl(loadSettings(store).unit);
   await logDrink(store, amount, now, notifier);
   if (n?.id) {
     await notifier.cancel(n.id);

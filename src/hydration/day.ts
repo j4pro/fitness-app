@@ -33,7 +33,10 @@ export function totalForDay(rec: DayRecord | undefined): number {
   return rec ? rec.logs.reduce((sum, l) => sum + l.ml, 0) : 0;
 }
 
-export function remainingMl(rec: DayRecord | undefined, goalMl: number): number {
+export function remainingMl(
+  rec: DayRecord | undefined,
+  goalMl: number,
+): number {
   return Math.max(0, goalMl - totalForDay(rec));
 }
 
@@ -43,6 +46,11 @@ export function weekDays(now: Date): WeekDay[] {
   const todayKey = dayKey(now);
   return LABELS.map((label, i) => {
     const key = dayKey(addDays(monday, i));
-    return { key, label, isToday: key === todayKey, isFuture: i > mondayOffset };
+    return {
+      key,
+      label,
+      isToday: key === todayKey,
+      isFuture: i > mondayOffset,
+    };
   });
 }

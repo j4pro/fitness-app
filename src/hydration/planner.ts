@@ -25,12 +25,21 @@ function reminderCopy(
   const amt = formatAmount(remaining, unit);
   const left = formatDuration(minutesLeft);
   if (isLast) {
-    return { title: 'Last call 💧', body: `Last call — ${amt} to hit today's goal` };
+    return {
+      title: 'Last call 💧',
+      body: `Last call — ${amt} to hit today's goal`,
+    };
   }
   if (consumed >= goal / 2) {
-    return { title: 'Keep it up 💧', body: `Halfway there! ${amt} left · ${left} to go` };
+    return {
+      title: 'Keep it up 💧',
+      body: `Halfway there! ${amt} left · ${left} to go`,
+    };
   }
-  return { title: 'Time for water 💧', body: `${amt} to go · ${left} left today` };
+  return {
+    title: 'Time for water 💧',
+    body: `${amt} to go · ${left} left today`,
+  };
 }
 
 export function planReminders(input: {
@@ -86,7 +95,9 @@ export function planReminders(input: {
         settings.unit,
       );
       out.push({
-        id: `${REMINDER_ID_PREFIX}${dayKey(d)}-${pad(fireAt.getHours())}${pad(fireAt.getMinutes())}`,
+        id: `${REMINDER_ID_PREFIX}${dayKey(d)}-${pad(fireAt.getHours())}${pad(
+          fireAt.getMinutes(),
+        )}`,
         fireAt,
         ...copy,
       });
@@ -95,7 +106,10 @@ export function planReminders(input: {
   return out.slice(0, MAX_PENDING);
 }
 
-export function goalReachedCopy(totalMl: number, unit: Unit): { title: string; body: string } {
+export function goalReachedCopy(
+  totalMl: number,
+  unit: Unit,
+): { title: string; body: string } {
   return {
     title: 'Goal reached 🎉',
     body: `You drank ${formatAmount(totalMl, unit)} today. Nice work!`,

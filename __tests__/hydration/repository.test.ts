@@ -24,14 +24,22 @@ test('day keeps its goal; goal change only affects today', () => {
   const st = createMemoryStore();
   addLog(st, 500, new Date(2026, 11, 9, 10));
   addLog(st, 250, new Date(2026, 11, 10, 9));
-  saveSettings(st, { ...loadSettings(st), goalMl: 3000 }, new Date(2026, 11, 10, 12));
+  saveSettings(
+    st,
+    { ...loadSettings(st), goalMl: 3000 },
+    new Date(2026, 11, 10, 12),
+  );
   expect(getDay(st, '2026-12-09')!.goalMl).toBe(2500);
   expect(getDay(st, '2026-12-10')!.goalMl).toBe(3000);
 });
 
 test('new day record snapshots the current goal', () => {
   const st = createMemoryStore();
-  saveSettings(st, { ...DEFAULT_SETTINGS, goalMl: 2000 }, new Date(2026, 11, 9, 8));
+  saveSettings(
+    st,
+    { ...DEFAULT_SETTINGS, goalMl: 2000 },
+    new Date(2026, 11, 9, 8),
+  );
   addLog(st, 250, new Date(2026, 11, 10, 9));
   expect(getDay(st, '2026-12-10')!.goalMl).toBe(2000);
 });

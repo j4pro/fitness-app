@@ -17,7 +17,10 @@ export function DropIcon({ size = 20, color }: IconProps) {
 export function HomeIcon({ size = 20, color }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill={color} />
+      <Path
+        d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+        fill={color}
+      />
     </Svg>
   );
 }
@@ -34,7 +37,10 @@ export function PersonIcon({ size = 20, color }: IconProps) {
 export function SparkleIcon({ size = 20, color }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill={color} />
+      <Path
+        d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"
+        fill={color}
+      />
     </Svg>
   );
 }

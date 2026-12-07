@@ -1,6 +1,11 @@
 import { EventType } from '@notifee/react-native';
 import { addLog, getDay, saveSettings } from '../../src/hydration/repository';
-import { handleNotificationEvent, logDrink, removeDrink, replan } from '../../src/hydration/replan';
+import {
+  handleNotificationEvent,
+  logDrink,
+  removeDrink,
+  replan,
+} from '../../src/hydration/replan';
 import { createMemoryStore } from '../../src/hydration/store';
 import { totalForDay } from '../../src/hydration/day';
 import { DEFAULT_SETTINGS, type Unit } from '../../src/hydration/types';
@@ -37,7 +42,10 @@ test('logDrink crossing goal shows goal reached once and plans no more today', a
   const f = fakeNotifier();
   await logDrink(st, 250, t(15), f.n);
   expect(f.n.showNow).toHaveBeenCalledTimes(1);
-  expect(f.n.showNow).toHaveBeenCalledWith('Goal reached 🎉', 'You drank 2.6 L today. Nice work!');
+  expect(f.n.showNow).toHaveBeenCalledWith(
+    'Goal reached 🎉',
+    'You drank 2.6 L today. Nice work!',
+  );
   expect(f.lastPlan().some(r => r.id.includes('2026-12-10'))).toBe(false);
   expect(f.lastPlan().some(r => r.id.includes('2026-12-11'))).toBe(true);
   await logDrink(st, 250, t(15, 30), f.n);
@@ -71,7 +79,10 @@ test('quick-log action from background logs amount and re-plans', async () => {
       type: EventType.ACTION_PRESS,
       detail: {
         pressAction: { id: 'quick-log' },
-        notification: { id: 'hydration-2026-12-10-1540', data: { amountMl: '250' } },
+        notification: {
+          id: 'hydration-2026-12-10-1540',
+          data: { amountMl: '250' },
+        },
       },
     },
     st,

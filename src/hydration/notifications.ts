@@ -21,15 +21,26 @@ export interface Notifier {
   ensureSetup(unit: Unit): Promise<void>;
   requestPermission(): Promise<'granted' | 'denied'>;
   getPermission(): Promise<Permission>;
-  applyPlan(plan: PlannedReminder[], unit: Unit): Promise<'scheduled' | 'denied'>;
+  applyPlan(
+    plan: PlannedReminder[],
+    unit: Unit,
+  ): Promise<'scheduled' | 'denied'>;
   showNow(title: string, body: string): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** Listen for notification events while the app is in the foreground. */
+  subscribe?(
+    handler: (event: { type: number; detail: object }) => void,
+  ): () => void;
 }
 
-const actionTitle = (unit: Unit) => `+${formatAmount(actionAmountMl(unit), unit)}`;
+const actionTitle = (unit: Unit) =>
+  `+${formatAmount(actionAmountMl(unit), unit)}`;
 
 function toPermission(status: AuthorizationStatus): Permission {
-  if (status === AuthorizationStatus.AUTHORIZED || status === AuthorizationStatus.PROVISIONAL) {
+  if (
+    status === AuthorizationStatus.AUTHORIZED ||
+    status === AuthorizationStatus.PROVISIONAL
+  ) {
     return 'granted';
   }
   return status === AuthorizationStatus.DENIED ? 'denied' : 'undetermined';
@@ -43,13 +54,18 @@ export const notifications: Notifier = {
       importance: AndroidImportance.DEFAULT,
     });
     await notifee.setNotificationCategories([
-      { id: CATEGORY_ID, actions: [{ id: QUICK_LOG_ACTION, title: actionTitle(unit) }] },
+      {
+        id: CATEGORY_ID,
+        actions: [{ id: QUICK_LOG_ACTION, title: actionTitle(unit) }],
+      },
     ]);
   },
 
   async requestPermission() {
     const s = await notifee.requestPermission();
-    return toPermission(s.authorizationStatus) === 'granted' ? 'granted' : 'denied';
+    return toPermission(s.authorizationStatus) === 'granted'
+      ? 'granted'
+      : 'denied';
   },
 
   async getPermission() {
@@ -59,7 +75,9 @@ export const notifications: Notifier = {
 
   async applyPlan(plan, unit) {
     const pending = await notifee.getTriggerNotificationIds();
-    await notifee.cancelTriggerNotifications(pending.filter(id => id.startsWith(REMINDER_ID_PREFIX)));
+    await notifee.cancelTriggerNotifications(
+      pending.filter(id => id.startsWith(REMINDER_ID_PREFIX)),
+    );
     if ((await this.getPermission()) !== 'granted') {
       return 'denied';
     }
@@ -75,7 +93,12 @@ export const notifications: Notifier = {
           android: {
             channelId: CHANNEL_ID,
             pressAction: { id: 'default' },
-            actions: [{ title: actionTitle(unit), pressAction: { id: QUICK_LOG_ACTION } }],
+            actions: [
+              {
+                title: actionTitle(unit),
+                pressAction: { id: QUICK_LOG_ACTION },
+              },
+            ],
           },
         },
         {
@@ -98,5 +121,9 @@ export const notifications: Notifier = {
 
   async cancel(id) {
     await notifee.cancelNotification(id);
+  },
+
+  subscribe(handler) {
+    return notifee.onForegroundEvent(handler);
   },
 };

@@ -15,7 +15,12 @@ const today = {
 
 test('today slots anchor on last log', () => {
   const r = planReminders({ settings: s, today, now: t(14, 2), daysAhead: 0 });
-  expect(r.map(x => x.fireAt)).toEqual([t(15, 40), t(17, 40), t(19, 40), t(21, 40)]);
+  expect(r.map(x => x.fireAt)).toEqual([
+    t(15, 40),
+    t(17, 40),
+    t(19, 40),
+    t(21, 40),
+  ]);
   expect(r[0].body).toBe('Halfway there! 1.2 L left · 6 h to go');
   expect(r[0].title).toBe('Keep it up 💧');
   expect(r[3].body).toBe("Last call — 1.2 L to hit today's goal");
@@ -24,7 +29,12 @@ test('today slots anchor on last log', () => {
 });
 
 test('below half uses default copy', () => {
-  const r = planReminders({ settings: s, today: undefined, now: t(7), daysAhead: 0 });
+  const r = planReminders({
+    settings: s,
+    today: undefined,
+    now: t(7),
+    daysAhead: 0,
+  });
   expect(r[0].fireAt).toEqual(t(10));
   expect(r[0].title).toBe('Time for water 💧');
   expect(r[0].body).toBe('2.5 L to go · 12 h left today');
@@ -37,30 +47,51 @@ test('goal met → nothing today, future days still planned', () => {
     now: t(12, 5),
   });
   expect(r.every(x => !x.id.includes('2026-12-10'))).toBe(true);
-  expect(r.filter(x => x.id.includes('2026-12-11')).map(x => x.fireAt.getHours())).toEqual([
-    10, 12, 14, 16, 18, 20,
-  ]);
+  expect(
+    r.filter(x => x.id.includes('2026-12-11')).map(x => x.fireAt.getHours()),
+  ).toEqual([10, 12, 14, 16, 18, 20]);
   expect(r.some(x => x.id.includes('2026-12-12'))).toBe(true);
   expect(r.some(x => x.id.includes('2026-12-13'))).toBe(false);
 });
 
 test('future days use the current settings goal', () => {
-  const r = planReminders({ settings: { ...s, goalMl: 3000 }, today: undefined, now: t(22, 30), daysAhead: 1 });
+  const r = planReminders({
+    settings: { ...s, goalMl: 3000 },
+    today: undefined,
+    now: t(22, 30),
+    daysAhead: 1,
+  });
   expect(r[0].body).toBe('3 L to go · 12 h left today');
 });
 
 test('after waking hours → nothing today', () => {
-  expect(planReminders({ settings: s, today: undefined, now: t(22, 30), daysAhead: 0 })).toEqual([]);
+  expect(
+    planReminders({
+      settings: s,
+      today: undefined,
+      now: t(22, 30),
+      daysAhead: 0,
+    }),
+  ).toEqual([]);
 });
 
 test('disabled → empty', () => {
   expect(
-    planReminders({ settings: { ...s, remindersEnabled: false }, today: undefined, now: t(9) }),
+    planReminders({
+      settings: { ...s, remindersEnabled: false },
+      today: undefined,
+      now: t(9),
+    }),
   ).toEqual([]);
 });
 
 test('oz copy', () => {
-  const r = planReminders({ settings: { ...s, unit: 'oz' }, today: undefined, now: t(7), daysAhead: 0 });
+  const r = planReminders({
+    settings: { ...s, unit: 'oz' },
+    today: undefined,
+    now: t(7),
+    daysAhead: 0,
+  });
   expect(r[0].body).toBe('85 oz to go · 12 h left today');
 });
 

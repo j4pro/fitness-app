@@ -20,9 +20,9 @@ afterEach(async () => {
 });
 
 const texts = (r: ReactTestRenderer.ReactTestRenderer) =>
-  r.root.findAll(n => (n.type as unknown) === 'Text').map(n =>
-    [n.props.children].flat().join(''),
-  );
+  r.root
+    .findAll(n => (n.type as unknown) === 'Text')
+    .map(n => [n.props.children].flat().join(''));
 
 test('home shows the hydration card and the tab bar switches to Hydration', async () => {
   const r = await render();
@@ -31,7 +31,9 @@ test('home shows the hydration card and the tab bar switches to Hydration', asyn
   await act(async () => {
     r.root.findByProps({ testID: 'tab-Hydration' }).props.onPress();
   });
-  expect(r.root.findAllByProps({ testID: 'hydration-screen' }).length).toBeGreaterThan(0);
+  expect(
+    r.root.findAllByProps({ testID: 'hydration-screen' }).length,
+  ).toBeGreaterThan(0);
 });
 
 test('home card navigates to Hydration', async () => {
@@ -39,5 +41,7 @@ test('home card navigates to Hydration', async () => {
   await act(async () => {
     r.root.findByProps({ testID: 'home-hydration-card' }).props.onPress();
   });
-  expect(r.root.findAllByProps({ testID: 'hydration-screen' }).length).toBeGreaterThan(0);
+  expect(
+    r.root.findAllByProps({ testID: 'hydration-screen' }).length,
+  ).toBeGreaterThan(0);
 });
