@@ -36,7 +36,7 @@ const UNDO_MS = 6000;
 export type HydrationSheet = 'settings' | 'custom' | null;
 
 interface Props {
-  onOpenHistory?(): void;
+  onOpenHistory?(range?: 'week' | 'month'): void;
   onOpenDay?(key: string): void;
 }
 
@@ -149,7 +149,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
         <WeekStrip
           days={h.week}
           onOpenDay={onOpenDay}
-          onOpenHistory={onOpenHistory}
+          onOpenHistory={() => onOpenHistory?.('week')}
         />
 
         {h.settings.remindersEnabled && h.permission === 'denied' ? (

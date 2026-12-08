@@ -7,6 +7,7 @@ import {
 import { dayKey } from '../hydration/day';
 import { useHydrationDeps } from '../hydration/HydrationContext';
 import { HomeScreen } from '../home/HomeScreen';
+import { HistoryScreen, type Range } from '../hydration/screens/HistoryScreen';
 import { HydrationScreen } from '../hydration/screens/HydrationScreen';
 import { ProfileScreen } from '../profile/ProfileScreen';
 import { FloatingTabBar } from './FloatingTabBar';
@@ -14,6 +15,7 @@ import { FloatingTabBar } from './FloatingTabBar';
 export type RootTabParamList = {
   Home: undefined;
   Hydration: undefined;
+  Stats: { range?: Range } | undefined;
   Profile: undefined;
 };
 
@@ -23,16 +25,28 @@ function HydrationRoute({
   navigation,
 }: BottomTabScreenProps<RootTabParamList, 'Hydration'>) {
   const { now } = useHydrationDeps();
-  // History and past days live on the parent stack.
+  // Past days live on the parent stack.
   const stack = navigation.getParent();
   return (
     <HydrationScreen
-      onOpenHistory={() => stack?.navigate('History')}
+      onOpenHistory={range => navigation.navigate('Stats', { range })}
       onOpenDay={key => {
         if (key !== dayKey(now())) {
           stack?.navigate('Day', { key });
         }
       }}
+    />
+  );
+}
+
+function StatsRoute({
+  navigation,
+  route,
+}: BottomTabScreenProps<RootTabParamList, 'Stats'>) {
+  return (
+    <HistoryScreen
+      initialRange={route.params?.range}
+      onOpenDay={key => navigation.getParent()?.navigate('Day', { key })}
     />
   );
 }
@@ -50,6 +64,7 @@ export function RootTabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Hydration" component={HydrationRoute} />
+      <Tab.Screen name="Stats" component={StatsRoute} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

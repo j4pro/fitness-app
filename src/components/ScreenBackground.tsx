@@ -25,13 +25,7 @@ export function ScreenBackground() {
             <Stop offset="0" stopColor={color.bgTop} />
             <Stop offset="1" stopColor={color.bgBottom} />
           </LinearGradient>
-          <RadialGradient
-            id={`glow-${id}`}
-            cx="100%"
-            cy="0%"
-            rx="90%"
-            ry="45%"
-          >
+          <RadialGradient id={`glow-${id}`} cx="100%" cy="0%" rx="90%" ry="45%">
             <Stop offset="0" stopColor={color.bgGlow} stopOpacity={1} />
             <Stop offset="0.6" stopColor={color.bgGlow} stopOpacity={0} />
           </RadialGradient>

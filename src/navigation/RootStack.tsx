@@ -5,27 +5,14 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 import { DayScreen } from '../hydration/screens/DayScreen';
-import { HistoryScreen } from '../hydration/screens/HistoryScreen';
 import { RootTabs, type RootTabParamList } from './RootTabs';
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<RootTabParamList> | undefined;
-  History: undefined;
   Day: { key: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-
-function HistoryRoute({
-  navigation,
-}: NativeStackScreenProps<RootStackParamList, 'History'>) {
-  return (
-    <HistoryScreen
-      onBack={() => navigation.goBack()}
-      onOpenDay={key => navigation.navigate('Day', { key })}
-    />
-  );
-}
 
 function DayRoute({
   navigation,
@@ -40,7 +27,7 @@ function DayRoute({
   );
 }
 
-/** Tabs at the root, with History and past days pushed on top. */
+/** Tabs at the root, with past days pushed on top. */
 export function RootStack() {
   return (
     <Stack.Navigator
@@ -53,7 +40,6 @@ export function RootStack() {
       }}
     >
       <Stack.Screen name="Tabs" component={RootTabs} />
-      <Stack.Screen name="History" component={HistoryRoute} />
       <Stack.Screen name="Day" component={DayRoute} />
     </Stack.Navigator>
   );

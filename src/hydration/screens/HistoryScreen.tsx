@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '../../components/BackHeader';
@@ -7,6 +7,7 @@ import { ScreenBackground } from '../../components/ScreenBackground';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
 import { makeStyles } from '../../theme/theme';
+import { TAB_BAR_SPACE } from '../../navigation/FloatingTabBar';
 import { DailyBars } from '../components/DailyBars';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { dayKey } from '../day';
@@ -23,20 +24,28 @@ import { formatAmount } from '../units';
 import { useHydration } from '../useHydration';
 
 const { radius, space, font } = tokens;
-type Range = 'week' | 'month';
+export type Range = 'week' | 'month';
 
 interface Props {
-  onBack(): void;
+  /** Omitted when shown as the Stats tab. */
+  onBack?(): void;
   onOpenDay(key: string): void;
+  initialRange?: Range;
 }
 
-export function HistoryScreen({ onBack, onOpenDay }: Props) {
+export function HistoryScreen({ onBack, onOpenDay, initialRange }: Props) {
   const styles = useStyles();
   useHydration(); // re-render when drinks change anywhere
   const { store, now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [range, setRange] = useState<Range>('week');
+  const [range, setRange] = useState<Range>(initialRange ?? 'week');
+  // Opening Stats again in a given mode (Week/Month on the Water tab) switches to it.
+  useEffect(() => {
+    if (initialRange) {
+      setRange(initialRange);
+    }
+  }, [initialRange]);
   const today = now();
   const todayKey = dayKey(today);
   const [cursor, setCursor] = useState({
@@ -86,11 +95,15 @@ export function HistoryScreen({ onBack, onOpenDay }: Props) {
           styles.content,
           {
             paddingTop: insets.top + space.m,
-            paddingBottom: insets.bottom + 40,
+            paddingBottom: insets.bottom + (onBack ? 40 : TAB_BAR_SPACE + 12),
           },
         ]}
       >
-        <BackHeader title="History" onBack={onBack} />
+        {onBack ? (
+          <BackHeader title="History" onBack={onBack} />
+        ) : (
+          <Text style={styles.tabTitle}>Stats</Text>
+        )}
 
         <View style={styles.seg}>
           {(['week', 'month'] as Range[]).map(r => (
@@ -177,6 +190,13 @@ function Stat({ k, v, sub }: { k: string; v: string; sub: string }) {
 }
 
 const useStyles = makeStyles(color => ({
+  tabTitle: {
+    fontSize: font.title,
+    fontWeight: '800',
+    color: color.charcoal,
+    letterSpacing: -0.8,
+    marginTop: space.s,
+  },
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.m },
   seg: {

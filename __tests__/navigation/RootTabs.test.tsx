@@ -57,7 +57,7 @@ test('home card navigates to Hydration', async () => {
   ).toBeGreaterThan(0);
 });
 
-test('the tab bar has Home, Water and Profile, and Profile opens its screen', async () => {
+test('the tab bar has Home, Water, Stats and Profile, and Profile opens its screen', async () => {
   const r = await render();
   const tabs = r.root.findAll(
     n =>
@@ -68,6 +68,7 @@ test('the tab bar has Home, Water and Profile, and Profile opens its screen', as
   expect(tabs.map(t => t.props.accessibilityLabel)).toEqual([
     'Home',
     'Water',
+    'Stats',
     'Profile',
   ]);
   await act(async () => {
@@ -76,4 +77,23 @@ test('the tab bar has Home, Water and Profile, and Profile opens its screen', as
   expect(
     r.root.findAll(n => n.props.testID === 'profile-screen').length,
   ).toBeGreaterThan(0);
+});
+
+test('Stats tab shows history without a back button', async () => {
+  const r = await render();
+  await act(async () => {
+    r.root.findByProps({ testID: 'tab-Stats' }).props.onPress();
+  });
+  expect(
+    r.root.findAll(n => n.props.testID === 'history-screen').length,
+  ).toBeGreaterThan(0);
+  expect(r.root.findAll(n => n.props.testID === 'back')).toHaveLength(0);
+});
+
+test('only the active tab shows its label', async () => {
+  const r = await render();
+  const label = (name: string) =>
+    r.root.findAll(n => n.props.testID === `tab-label-${name}`).length;
+  expect(label('Home')).toBeGreaterThan(0);
+  expect(label('Hydration')).toBe(0);
 });
