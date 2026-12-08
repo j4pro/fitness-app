@@ -63,19 +63,31 @@ test('makeStyles builds per scheme and reuses the result', () => {
   let r: ReactTestRenderer.ReactTestRenderer;
   ReactTestRenderer.act(() => {
     r = ReactTestRenderer.create(
-      React.createElement(ThemeProvider, { scheme: 'dark' }, React.createElement(Probe)),
+      React.createElement(
+        ThemeProvider,
+        { scheme: 'dark' },
+        React.createElement(Probe),
+      ),
     );
   });
   ReactTestRenderer.act(() => {
     r.update(
-      React.createElement(ThemeProvider, { scheme: 'dark' }, React.createElement(Probe)),
+      React.createElement(
+        ThemeProvider,
+        { scheme: 'dark' },
+        React.createElement(Probe),
+      ),
     );
   });
   expect(seen[0]).toEqual({ box: { backgroundColor: palettes.dark.card } });
   expect(seen[1]).toBe(seen[0]);
   ReactTestRenderer.act(() => {
     r.update(
-      React.createElement(ThemeProvider, { scheme: 'light' }, React.createElement(Probe)),
+      React.createElement(
+        ThemeProvider,
+        { scheme: 'light' },
+        React.createElement(Probe),
+      ),
     );
   });
   expect(seen[2]).toEqual({ box: { backgroundColor: palettes.light.card } });

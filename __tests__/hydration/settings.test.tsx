@@ -62,7 +62,7 @@ test('first run shows setup, Start saves and requests permission', async () => {
   expect(n.requestPermission).toHaveBeenCalledTimes(1);
   expect(allText(r)).not.toContain("Let's set your daily goal");
   expect(
-    r.root.findAll(x => x.props.testID === 'home-hydration-card').length,
+    r.root.findAll(x => x.props.testID === 'feature-hydrate').length,
   ).toBeGreaterThan(0);
   await act(async () => r.unmount());
 });

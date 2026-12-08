@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackPill } from '../../components/BackPill';
 import { greeting } from '../../components/greeting';
 import { Glass } from '../../components/Glass';
 import { Ring } from '../../components/Ring';
 import { Segment } from '../../components/Segment';
-import { TAB_BAR_SPACE } from '../../navigation/FloatingTabBar';
 import { BellIcon, SlidersIcon } from '../../components/icons';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { UndoToast } from '../../components/UndoToast';
@@ -40,9 +40,15 @@ export type HydrationSheet = 'settings' | 'custom' | null;
 interface Props {
   onOpenHistory?(range?: 'week' | 'month'): void;
   onOpenDay?(key: string): void;
+  /** Back pill to where Hydrate was opened from. */
+  back?: { label: string; onPress(): void };
 }
 
-export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
+export function HydrationScreen({
+  onOpenHistory,
+  onOpenDay,
+  back,
+}: Props = {}) {
   const styles = useStyles();
   const color = useColors();
   const h = useHydration();
@@ -127,15 +133,22 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
           styles.content,
           {
             paddingTop: insets.top + space.m,
-            paddingBottom: insets.bottom + TAB_BAR_SPACE + space.m,
+            paddingBottom: insets.bottom + space.xl,
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {back ? (
+          <BackPill
+            testID="hydrate-back"
+            label={back.label}
+            onPress={back.onPress}
+          />
+        ) : null}
         <View style={styles.header}>
           <View>
             <Text style={styles.hello}>{greeting(now())}</Text>
-            <Text style={styles.title}>Hydration</Text>
+            <Text style={styles.title}>Hydrate</Text>
           </View>
           <Pressable
             testID="open-settings"
@@ -229,7 +242,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
           progress={toast.progress}
           progressFrom={toast.progressFrom}
           icon={toast.icon}
-          bottom={insets.bottom + TAB_BAR_SPACE}
+          bottom={insets.bottom + space.l}
           onUndo={async () => {
             const { undo } = toast;
             setToast(null);

@@ -5,10 +5,10 @@ export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 let pendingHydration = false;
 
-/** Opens the Hydration tab now, or as soon as navigation is ready. */
+/** Opens Hydrate now, or as soon as navigation is ready. */
 export function openHydrationTab(): void {
   if (navigationRef.isReady()) {
-    navigationRef.navigate('Tabs', { screen: 'Hydration' });
+    navigationRef.navigate('Hydrate', { from: 'Home' });
   } else {
     pendingHydration = true;
   }
@@ -18,6 +18,6 @@ export function openHydrationTab(): void {
 export function flushPendingNavigation(): void {
   if (pendingHydration && navigationRef.isReady()) {
     pendingHydration = false;
-    navigationRef.navigate('Tabs', { screen: 'Hydration' });
+    navigationRef.navigate('Hydrate', { from: 'Home' });
   }
 }

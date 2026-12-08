@@ -181,10 +181,12 @@ export function HomeScreen() {
         <FadeInUp delay={160}>
           <Text style={styles.section}>Hydration</Text>
           <SpringPressable
-            testID="home-hydration-card"
+            testID="feature-hydrate"
             accessibilityRole="button"
             accessibilityLabel={`Hydration, ${headline}, ${tag}`}
-            onPress={() => navigation.navigate('Hydration' as never)}
+            onPress={() =>
+              navigation.navigate(...(['Hydrate', { from: 'Home' }] as never))
+            }
             scaleTo={0.97}
             style={styles.feature}
           >

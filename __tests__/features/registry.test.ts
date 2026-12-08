@@ -1,4 +1,8 @@
-import { FEATURES, liveFeatures, weeklyScore } from '../../src/features/registry';
+import {
+  FEATURES,
+  liveFeatures,
+  weeklyScore,
+} from '../../src/features/registry';
 import type { FeatureDescriptor } from '../../src/features/types';
 import { loadProfile, saveProfile } from '../../src/profile/profile';
 import { addLog, saveSettings } from '../../src/hydration/repository';

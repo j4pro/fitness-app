@@ -4,10 +4,11 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ChartIcon,
-  DropIcon,
+  GridIcon,
   HomeOutlineIcon,
   UserOutlineIcon,
 } from '../components/icons';
+import { GradientFill } from '../components/GradientFill';
 import { Text } from '../components/Text';
 import { useReducedMotion } from '../components/motion';
 import { makeStyles, useColors } from '../theme/theme';
@@ -18,13 +19,13 @@ const { space, shadow } = tokens;
 type IconCmp = (p: { size?: number; color: string }) => React.JSX.Element;
 const TABS: Record<string, { label: string; Icon: IconCmp }> = {
   Home: { label: 'Home', Icon: HomeOutlineIcon },
-  Hydration: { label: 'Water', Icon: DropIcon },
+  Features: { label: 'Features', Icon: GridIcon },
   Stats: { label: 'Stats', Icon: ChartIcon },
   Profile: { label: 'Profile', Icon: UserOutlineIcon },
 };
 
 const ITEM = 46;
-const ACTIVE_W = 104;
+const ACTIVE_W = 122;
 const PAD = 6;
 
 /** Height the bar occupies above the bottom inset, for screen padding. */
@@ -70,19 +71,28 @@ function Tab({
       <Animated.View
         style={[
           styles.item,
+          focused && styles.itemOn,
           {
             width: t.interpolate({
               inputRange: [0, 1],
               outputRange: [ITEM, ACTIVE_W],
             }),
-            backgroundColor: t.interpolate({
-              inputRange: [0, 1],
-              outputRange: [color.nav, color.navOn],
-            }),
           },
         ]}
       >
-        <Icon size={20} color={focused ? color.navOnText : color.navIcon} />
+        {focused ? (
+          <Animated.View style={[styles.fill, { opacity: t }]}>
+            <GradientFill
+              id={`tab-${name}`}
+              from={color.tabFrom}
+              to={color.tabTo}
+              radius={ITEM / 2}
+            />
+          </Animated.View>
+        ) : null}
+        <View style={focused ? styles.bubble : undefined}>
+          <Icon size={19} color={focused ? color.navOnText : color.navIcon} />
+        </View>
         {focused ? (
           <Animated.View style={{ opacity: t }}>
             <Text
@@ -158,8 +168,24 @@ const useStyles = makeStyles(color => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
-    overflow: 'hidden',
+    gap: 8,
   },
-  label: { fontSize: 13.5, fontWeight: '700', color: color.navOnText },
+  itemOn: {
+    justifyContent: 'flex-start',
+    paddingLeft: 5,
+    shadowColor: color.tabTo,
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  bubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontSize: 14, fontWeight: '800', color: color.navOnText },
 }));

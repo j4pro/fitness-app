@@ -4,13 +4,46 @@ import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
+import { dayKey } from '../hydration/day';
+import { useHydrationDeps } from '../hydration/HydrationContext';
 import { DayScreen } from '../hydration/screens/DayScreen';
+import { HydrationScreen } from '../hydration/screens/HydrationScreen';
 import { RootTabs, type RootTabParamList } from './RootTabs';
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<RootTabParamList> | undefined;
+  /** `from` names the back pill ("Home", "Features"). */
+  Hydrate: { from?: string } | undefined;
   Day: { key: string };
 };
+
+let statsRequests = 0;
+
+function HydrateRoute({
+  navigation,
+  route,
+}: NativeStackScreenProps<RootStackParamList, 'Hydrate'>) {
+  const { now } = useHydrationDeps();
+  return (
+    <HydrationScreen
+      back={{
+        label: route.params?.from ?? 'Home',
+        onPress: () => navigation.goBack(),
+      }}
+      onOpenHistory={range =>
+        navigation.navigate('Tabs', {
+          screen: 'Stats',
+          params: { feature: 'hydrate', range, at: ++statsRequests },
+        })
+      }
+      onOpenDay={key => {
+        if (key !== dayKey(now())) {
+          navigation.navigate('Day', { key });
+        }
+      }}
+    />
+  );
+}
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -27,7 +60,7 @@ function DayRoute({
   );
 }
 
-/** Tabs at the root, with past days pushed on top. */
+/** Tabs at the root; feature screens and past days push on top. */
 export function RootStack() {
   return (
     <Stack.Navigator
@@ -40,6 +73,7 @@ export function RootStack() {
       }}
     >
       <Stack.Screen name="Tabs" component={RootTabs} />
+      <Stack.Screen name="Hydrate" component={HydrateRoute} />
       <Stack.Screen name="Day" component={DayRoute} />
     </Stack.Navigator>
   );

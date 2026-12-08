@@ -43,9 +43,9 @@ test('steps and kcal tiles are marked as coming soon', async () => {
 
 test('the hydration card says how much is left and opens the Water tab', async () => {
   const r = await render();
-  expect(textOf(r, 'home-hydration-card')).toContain('1.5 L to go');
+  expect(textOf(r, 'feature-hydrate')).toContain('1.5 L to go');
   await act(async () => {
-    r.root.findByProps({ testID: 'home-hydration-card' }).props.onPress();
+    r.root.findByProps({ testID: 'feature-hydrate' }).props.onPress();
   });
   expect(
     r.root.findAll(n => n.props.testID === 'hydration-screen').length,

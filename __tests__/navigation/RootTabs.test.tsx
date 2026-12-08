@@ -30,125 +30,78 @@ afterEach(async () => {
   current = undefined;
 });
 
-const texts = (r: ReactTestRenderer.ReactTestRenderer) =>
-  r.root
-    .findAll(n => (n.type as unknown) === 'Text')
-    .map(n => [n.props.children].flat().join(''));
-
-test('home shows the hydration card and the tab bar switches to Hydration', async () => {
-  const r = await render();
-  expect(texts(r)).toContain('Hydration');
-  expect(r.root.findAllByProps({ testID: 'hydration-screen' })).toHaveLength(0);
-  await act(async () => {
-    r.root.findByProps({ testID: 'tab-Hydration' }).props.onPress();
+const press = async (r: ReactTestRenderer.ReactTestRenderer, id: string) =>
+  act(async () => {
+    r.root
+      .findAll(
+        n => n.props.testID === id && typeof n.props.onPress === 'function',
+      )[0]
+      .props.onPress();
   });
-  expect(
-    r.root.findAllByProps({ testID: 'hydration-screen' }).length,
-  ).toBeGreaterThan(0);
-});
+const exists = (r: ReactTestRenderer.ReactTestRenderer, id: string) =>
+  r.root.findAll(n => n.props.testID === id).length > 0;
+const selected = (r: ReactTestRenderer.ReactTestRenderer, id: string) =>
+  r.root.findAll(
+    n => n.props.testID === id && n.props.accessibilityState?.selected,
+  ).length > 0;
 
-test('home card navigates to Hydration', async () => {
-  const r = await render();
-  await act(async () => {
-    r.root.findByProps({ testID: 'home-hydration-card' }).props.onPress();
-  });
-  expect(
-    r.root.findAllByProps({ testID: 'hydration-screen' }).length,
-  ).toBeGreaterThan(0);
-});
-
-test('the tab bar has Home, Water, Stats and Profile, and Profile opens its screen', async () => {
+test('tabs are Home, Features, Stats and Profile', async () => {
   const r = await render();
   const tabs = r.root.findAll(
     n =>
       typeof n.props.testID === 'string' &&
       n.props.testID.startsWith('tab-') &&
+      !n.props.testID.startsWith('tab-label') &&
       typeof n.props.onPress === 'function',
   );
   expect(tabs.map(t => t.props.accessibilityLabel)).toEqual([
     'Home',
-    'Water',
+    'Features',
     'Stats',
     'Profile',
   ]);
-  await act(async () => {
-    r.root.findByProps({ testID: 'tab-Profile' }).props.onPress();
-  });
-  expect(
-    r.root.findAll(n => n.props.testID === 'profile-screen').length,
-  ).toBeGreaterThan(0);
-});
-
-test('Stats tab shows history without a back button', async () => {
-  const r = await render();
-  await act(async () => {
-    r.root.findByProps({ testID: 'tab-Stats' }).props.onPress();
-  });
-  expect(
-    r.root.findAll(n => n.props.testID === 'history-screen').length,
-  ).toBeGreaterThan(0);
-  expect(r.root.findAll(n => n.props.testID === 'back')).toHaveLength(0);
+  await press(r, 'tab-Features');
+  expect(exists(r, 'features-screen')).toBe(true);
+  await press(r, 'tab-Profile');
+  expect(exists(r, 'profile-screen')).toBe(true);
 });
 
 test('only the active tab shows its label', async () => {
   const r = await render();
-  const label = (name: string) =>
-    r.root.findAll(n => n.props.testID === `tab-label-${name}`).length;
-  expect(label('Home')).toBeGreaterThan(0);
-  expect(label('Hydration')).toBe(0);
+  expect(exists(r, 'tab-label-Home')).toBe(true);
+  expect(exists(r, 'tab-label-Stats')).toBe(false);
 });
 
-test('Week on the Water tab always opens Stats on Week, even after switching to Month', async () => {
+test('Hydrate opens from Home and its back pill returns there', async () => {
   const r = await render();
-  const press = async (id: string) =>
-    act(async () => {
-      r.root
-        .findAll(
-          n => n.props.testID === id && typeof n.props.onPress === 'function',
-        )[0]
-        .props.onPress();
-    });
-  const selected = (id: string) =>
-    r.root.findAll(
-      n => n.props.testID === id && n.props.accessibilityState?.selected,
-    ).length > 0;
-  await press('tab-Hydration');
-  await press('seg-week');
-  expect(selected('range-week')).toBe(true);
-  await press('range-month');
-  expect(selected('range-month')).toBe(true);
-  await press('tab-Hydration');
-  await press('seg-week');
-  expect(selected('range-week')).toBe(true);
+  await press(r, 'feature-hydrate');
+  expect(exists(r, 'hydration-screen')).toBe(true);
+  await press(r, 'hydrate-back');
+  expect(selected(r, 'tab-Home')).toBe(true);
 });
 
-test('Stats has a back pill naming where you came from, and it goes back there', async () => {
+test('Week and Month on Hydrate open Stats on Hydrate in that range', async () => {
   const r = await render();
-  const press = async (id: string) =>
-    act(async () => {
-      r.root
-        .findAll(
-          n => n.props.testID === id && typeof n.props.onPress === 'function',
-        )[0]
-        .props.onPress();
-    });
-  const label = () =>
-    r.root
-      .findAll(n => n.props.testID === 'stats-back')[0]
-      .findAll(n => (n.type as unknown) === 'Text')
-      .map(n => [n.props.children].flat().join(''));
-  await press('tab-Hydration');
-  await press('seg-week');
-  expect(label()).toContain('Water');
-  await press('stats-back');
-  const focused = r.root.findAll(
-    n =>
-      n.props.testID === 'tab-Hydration' &&
-      n.props.accessibilityState?.selected,
-  );
-  expect(focused.length).toBeGreaterThan(0);
+  await press(r, 'feature-hydrate');
+  await press(r, 'seg-week');
+  expect(exists(r, 'history-screen')).toBe(true);
+  expect(selected(r, 'range-week')).toBe(true);
+  await press(r, 'range-month');
+  await press(r, 'tab-Home');
+  await press(r, 'feature-hydrate');
+  await press(r, 'seg-week');
+  expect(selected(r, 'range-week')).toBe(true);
+});
 
-  await press('tab-Home');
-  await press('tab-Stats');
-  expect(label()).toContain('Home');
+test('Stats back pill names the tab you came from', async () => {
+  const r = await render();
+  await press(r, 'tab-Features');
+  await press(r, 'tab-Stats');
+  const label = r.root
+    .findAll(n => n.props.testID === 'stats-back')[0]
+    .findAll(n => (n.type as unknown) === 'Text')
+    .map(n => [n.props.children].flat().join(''));
+  expect(label).toContain('Features');
+  await press(r, 'stats-back');
+  expect(selected(r, 'tab-Features')).toBe(true);
 });
