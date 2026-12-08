@@ -14,7 +14,11 @@ class GainlyHealth: NSObject {
       .stepCount, .activeEnergyBurned, .basalEnergyBurned,
       .distanceWalkingRunning, .flightsClimbed, .appleExerciseTime,
     ]
-    return Set(ids.compactMap { HKObjectType.quantityType(forIdentifier: $0) })
+    var types = Set<HKObjectType>(ids.compactMap { HKObjectType.quantityType(forIdentifier: $0) })
+    if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
+      types.insert(sleep)
+    }
+    return types
   }
 
   @objc(availability:rejecter:)
@@ -77,6 +81,58 @@ class GainlyHealth: NSObject {
     total(.appleExerciseTime, .minute(), start, end, group) { set("activeMin", $0) }
 
     group.notify(queue: .global()) { resolve(result) }
+  }
+
+  /// Sleep for the night ending on `key` (18:00 the evening before → 14:00).
+  @objc(getSleep:resolver:rejecter:)
+  func getSleep(
+    _ key: String,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    let fmt = DateFormatter()
+    fmt.dateFormat = "yyyy-MM-dd"
+    fmt.timeZone = TimeZone.current
+    guard let day = fmt.date(from: key),
+      let start = Calendar.current.date(byAdding: .hour, value: -6, to: day),
+      let end = Calendar.current.date(byAdding: .hour, value: 14, to: day),
+      let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
+    else {
+      reject("bad_date", "Expected YYYY-MM-DD", nil)
+      return
+    }
+    let q = HKSampleQuery(
+      sampleType: type,
+      predicate: HKQuery.predicateForSamples(withStart: start, end: end),
+      limit: HKObjectQueryNoLimit,
+      sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+    ) { _, samples, _ in
+      let stages: [[String: Any]] = (samples as? [HKCategorySample] ?? []).compactMap { s in
+        let stage: String
+        switch s.value {
+        case HKCategoryValueSleepAnalysis.inBed.rawValue: stage = "inBed"
+        case HKCategoryValueSleepAnalysis.awake.rawValue: stage = "awake"
+        default:
+          if #available(iOS 16.0, *) {
+            switch s.value {
+            case HKCategoryValueSleepAnalysis.asleepCore.rawValue: stage = "light"
+            case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: stage = "deep"
+            case HKCategoryValueSleepAnalysis.asleepREM.rawValue: stage = "rem"
+            default: stage = "asleep"
+            }
+          } else {
+            stage = "asleep"
+          }
+        }
+        return [
+          "start": s.startDate.timeIntervalSince1970 * 1000,
+          "end": s.endDate.timeIntervalSince1970 * 1000,
+          "stage": stage,
+        ]
+      }
+      resolve(["stages": stages])
+    }
+    store.execute(q)
   }
 
   private func hourly(

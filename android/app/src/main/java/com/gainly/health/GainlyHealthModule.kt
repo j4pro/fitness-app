@@ -6,10 +6,12 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -122,6 +124,49 @@ class GainlyHealthModule(private val ctx: ReactApplicationContext) :
     }
   }
 
+  /** Sleep for the night ending on `key` (18:00 the evening before → 14:00). */
+  @ReactMethod
+  fun getSleep(key: String, promise: Promise) {
+    scope.launch {
+      try {
+        val zone = ZoneId.systemDefault()
+        val day = LocalDate.parse(key).atStartOfDay(zone)
+        val range = TimeRangeFilter.between(
+          day.minusHours(6).toInstant(), day.plusHours(14).toInstant(),
+        )
+        val sessions = client().readRecords(
+          ReadRecordsRequest(SleepSessionRecord::class, timeRangeFilter = range)
+        ).records
+        val out = Arguments.createArray()
+        for (s in sessions) {
+          if (s.stages.isEmpty()) {
+            out.pushMap(stage(s.startTime.toEpochMilli(), s.endTime.toEpochMilli(), "asleep"))
+          }
+          for (st in s.stages) {
+            val name = when (st.stage) {
+              SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> "awake"
+              SleepSessionRecord.STAGE_TYPE_LIGHT -> "light"
+              SleepSessionRecord.STAGE_TYPE_DEEP -> "deep"
+              SleepSessionRecord.STAGE_TYPE_REM -> "rem"
+              SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> "inBed"
+              else -> "asleep"
+            }
+            out.pushMap(stage(st.startTime.toEpochMilli(), st.endTime.toEpochMilli(), name))
+          }
+        }
+        promise.resolve(Arguments.createMap().apply { putArray("stages", out) })
+      } catch (e: Exception) {
+        promise.reject("health_read", e.message, e)
+      }
+    }
+  }
+
+  private fun stage(start: Long, end: Long, name: String) = Arguments.createMap().apply {
+    putDouble("start", start.toDouble())
+    putDouble("end", end.toDouble())
+    putString("stage", name)
+  }
+
   companion object {
     const val PROVIDER = "com.google.android.apps.healthdata"
     val PERMISSIONS = setOf(
@@ -131,6 +176,7 @@ class GainlyHealthModule(private val ctx: ReactApplicationContext) :
       HealthPermission.getReadPermission(DistanceRecord::class),
       HealthPermission.getReadPermission(FloorsClimbedRecord::class),
       HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+      HealthPermission.getReadPermission(SleepSessionRecord::class),
     )
   }
 }

@@ -36,7 +36,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Gainly uses the camera only to scan food barcodes when you ask it to.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Gainly reads your steps and calories burned to show your Move and Burn progress. Nothing is shared or written back.</string>
+	<string>Gainly reads your steps, calories burned and sleep to show your Move, Burn and Rest progress. Nothing is shared or written back.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>RCTNewArchEnabled</key>
