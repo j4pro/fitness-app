@@ -8,6 +8,7 @@ import { loadProfile, saveProfile } from '../../src/profile/profile';
 import { addLog, saveSettings } from '../../src/hydration/repository';
 import { createMemoryStore } from '../../src/hydration/store';
 import { DEFAULT_SETTINGS } from '../../src/hydration/types';
+import { sampleDay } from '../../test/healthHelpers';
 
 test('features in order, each with a plain subtitle', () => {
   expect(FEATURES.map(f => [f.id, f.name, f.subtitle])).toEqual([
@@ -20,8 +21,21 @@ test('features in order, each with a plain subtitle', () => {
   ]);
 });
 
-test('only Hydrate is live in this stage', () => {
-  expect(liveFeatures().map(f => f.id)).toEqual(['hydrate']);
+test('Hydrate, Move and Burn are live', () => {
+  expect(liveFeatures().map(f => f.id)).toEqual(['hydrate', 'move', 'burn']);
+});
+
+test('Move and Burn goals come from cached health days', () => {
+  const store = createMemoryStore();
+  const move = FEATURES.find(f => f.id === 'move')!;
+  const burn = FEATURES.find(f => f.id === 'burn')!;
+  expect(move.goalMet!(store, '2026-12-08')).toBeNull();
+  store.set('health.day.2026-12-08', JSON.stringify(sampleDay(9000, 300)));
+  store.set('health.day.2026-12-09', JSON.stringify(sampleDay(4000, 650)));
+  expect(move.goalMet!(store, '2026-12-08')).toBe(true);
+  expect(move.goalMet!(store, '2026-12-09')).toBe(false);
+  expect(burn.goalMet!(store, '2026-12-08')).toBe(false);
+  expect(burn.goalMet!(store, '2026-12-09')).toBe(true);
 });
 
 const thu = new Date(2026, 11, 10, 12); // Mon 7 .. Thu 10 elapsed
@@ -41,7 +55,7 @@ test('weekly score counts goals hit over elapsed days', () => {
   addLog(store, 1200, new Date(2026, 11, 8, 9));
   addLog(store, 300, new Date(2026, 11, 9, 9));
   addLog(store, 1000, new Date(2026, 11, 10, 9));
-  expect(weeklyScore(liveFeatures(), store, thu)).toEqual({
+  expect(weeklyScore([FEATURES[0]], store, thu)).toEqual({
     score: 75,
     hit: 3,
     possible: 4,

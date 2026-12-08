@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
+import { HealthProvider } from '../src/health/HealthContext';
+import type { HealthSource } from '../src/health/types';
 import { HydrationProvider } from '../src/hydration/HydrationContext';
+import { fakeSource } from './healthHelpers';
 import type { Notifier, Permission } from '../src/hydration/notifications';
 import type { PlannedReminder } from '../src/hydration/planner';
 import type { KeyValueStore } from '../src/hydration/store';
@@ -30,12 +33,21 @@ export function fakeNotifier(permission: Permission = 'granted') {
 
 export async function renderWith(
   ui: React.ReactElement,
-  deps: { store: KeyValueStore; now: () => Date; notifier: Notifier },
+  deps: {
+    store: KeyValueStore;
+    now: () => Date;
+    notifier: Notifier;
+    health?: HealthSource;
+  },
 ) {
   let r!: ReactTestRenderer.ReactTestRenderer;
   await act(async () => {
     r = ReactTestRenderer.create(
-      <HydrationProvider value={deps}>{ui}</HydrationProvider>,
+      <HydrationProvider value={deps}>
+        <HealthProvider source={deps.health ?? fakeSource({})}>
+          {ui}
+        </HealthProvider>
+      </HydrationProvider>,
     );
   });
   return r;

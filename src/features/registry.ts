@@ -1,13 +1,9 @@
-import {
-  DumbbellIcon,
-  FlameIcon,
-  ForkIcon,
-  MoonIcon,
-  StepsIcon,
-} from '../components/icons';
+import { DumbbellIcon, ForkIcon, MoonIcon } from '../components/icons';
 import { weekDays } from '../hydration/day';
 import type { KeyValueStore } from '../hydration/store';
+import { burn } from './burn';
 import { hydrate } from './hydrate';
+import { move } from './move';
 import type { FeatureDescriptor } from './types';
 
 const soon = (f: Omit<FeatureDescriptor, 'status'>): FeatureDescriptor => ({
@@ -18,20 +14,8 @@ const soon = (f: Omit<FeatureDescriptor, 'status'>): FeatureDescriptor => ({
 /** Every feature, in display order. Adding a feature = one entry here. */
 export const FEATURES: FeatureDescriptor[] = [
   hydrate,
-  soon({
-    id: 'move',
-    name: 'Move',
-    subtitle: 'Steps',
-    colors: { from: '#FFC27A', to: '#D9682A' },
-    Icon: StepsIcon,
-  }),
-  soon({
-    id: 'burn',
-    name: 'Burn',
-    subtitle: 'Calories burned',
-    colors: { from: '#FF9C7A', to: '#C23E27' },
-    Icon: FlameIcon,
-  }),
+  move,
+  burn,
   soon({
     id: 'fuel',
     name: 'Fuel',

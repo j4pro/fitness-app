@@ -39,7 +39,7 @@ test('the hub lists every feature; live ones open, soon ones do not', async () =
       r.root.findAll(n => n.props.testID === `hub-${id}`).length,
     ).toBeGreaterThan(0);
   }
-  for (const id of ['move', 'burn', 'fuel', 'rest', 'train']) {
+  for (const id of ['fuel', 'rest', 'train']) {
     expect(pressables(r, `hub-${id}`)).toHaveLength(0);
   }
   await press(r, 'hub-hydrate');
