@@ -127,3 +127,30 @@ test('Fuel in Stats shows average calories and protein', async () => {
   expect(t).toContain('120 g');
   await act(async () => r.unmount());
 });
+
+test('Rest in Stats shows average sleep a night', async () => {
+  const s = store();
+  const t = (d: number, h: number) => new Date(2026, 11, d, h).getTime();
+  s.set(
+    'rest.log.2026-12-09',
+    JSON.stringify({ bed: t(8, 23), wake: t(9, 6) }),
+  );
+  s.set(
+    'rest.log.2026-12-10',
+    JSON.stringify({ bed: t(9, 23), wake: t(10, 8), rating: 4 }),
+  );
+  const r = await renderWith(
+    <StatsScreen onOpenDay={jest.fn()} feature="rest" />,
+    {
+      store: s,
+      now: () => thu,
+      notifier: fakeNotifier(),
+    },
+  );
+  const text = allText(r);
+  expect(text).toContain('Sleep a night');
+  expect(text).toContain('8h');
+  expect(text).toContain('1 / 2');
+  expect(text).toContain('🤩 Great');
+  await act(async () => r.unmount());
+});

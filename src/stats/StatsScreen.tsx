@@ -10,6 +10,7 @@ import { Text } from '../components/Text';
 import { featureById, liveFeatures, weeklyScore } from '../features/registry';
 import { ActivityStats, burnStats, moveStats } from './ActivityStats';
 import { FuelStats } from './FuelStats';
+import { RestStats } from './RestStats';
 import { InOutCard } from './InOutCard';
 import type { FeatureDescriptor, FeatureId } from '../features/types';
 import { addDays, weekDays } from '../hydration/day';
@@ -218,6 +219,16 @@ export function StatsScreen({
     );
   }
 
+  if (selected === 'rest') {
+    return (
+      <RestStats
+        header={header}
+        initialRange={initialRange}
+        rangeRequestAt={rangeRequestAt}
+      />
+    );
+  }
+
   if (selected === 'fuel') {
     return (
       <FuelStats
@@ -263,8 +274,8 @@ export function StatsScreen({
           <Glass style={styles.card}>
             <Text style={styles.cardTitle}>More on the way</Text>
             <Text style={styles.hint}>
-              Sleep and workouts will appear here as they arrive, each with its
-              own charts.
+              Workouts (Train) will appear here when they arrive, with their own
+              charts.
             </Text>
           </Glass>
         </FadeInUp>
