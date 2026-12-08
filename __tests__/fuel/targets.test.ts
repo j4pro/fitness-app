@@ -17,7 +17,7 @@ test('BMR follows Mifflin-St Jeor', () => {
 });
 
 test('daily target applies activity and goal, then splits protein/carbs/fat', () => {
-  const t = dailyTarget(body, now);
+  const t = dailyTarget(body, now)!;
   // 1730 * 1.55 = 2681.5 -> +300 = 2982 (rounded to 10 -> 2980)
   expect(t.kcal).toBe(2980);
   expect(t.protein).toBe(150); // 2.0 g/kg
@@ -26,13 +26,13 @@ test('daily target applies activity and goal, then splits protein/carbs/fat', ()
 });
 
 test('losing weight takes 500 off and uses 1.8 g/kg protein', () => {
-  const t = dailyTarget({ ...body, goal: 'lose' }, now);
+  const t = dailyTarget({ ...body, goal: 'lose' }, now)!;
   expect(t.kcal).toBe(2180);
   expect(t.protein).toBe(135);
 });
 
 test('a manual calorie target overrides the formula', () => {
-  expect(dailyTarget({ ...body, kcalOverride: 2400 }, now).kcal).toBe(2400);
+  expect(dailyTarget({ ...body, kcalOverride: 2400 }, now)!.kcal).toBe(2400);
 });
 
 test('missing body details give no target', () => {
