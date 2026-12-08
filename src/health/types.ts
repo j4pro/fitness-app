@@ -18,6 +18,10 @@ export interface HealthSource {
   /** Shows the system access sheet; true once it was answered. */
   requestAccess(): Promise<boolean>;
   getDay(key: string): Promise<HealthDay>;
+  /** Sleep stages for the night ending on `key`. */
+  getSleep?(
+    key: string,
+  ): Promise<{ start: number; end: number; stage: string }[]>;
 }
 
 export type HealthStatus =

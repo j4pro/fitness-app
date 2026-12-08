@@ -234,3 +234,12 @@ export function useUpdateActivity(): (
     [store, rt],
   );
 }
+
+/** The source and whether it can be read right now (for other features). */
+export function useHealthSource(): { source: HealthSource; ready: boolean } {
+  const rt = useRuntime();
+  return {
+    source: rt.source,
+    ready: rt.connected && rt.availability === 'available',
+  };
+}

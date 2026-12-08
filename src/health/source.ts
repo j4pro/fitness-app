@@ -5,6 +5,9 @@ interface Native {
   availability(): Promise<string>;
   requestAccess(): Promise<boolean>;
   getDay(key: string): Promise<HealthDay>;
+  getSleep?(
+    key: string,
+  ): Promise<{ stages?: { start: number; end: number; stage: string }[] }>;
 }
 
 const native: Native | undefined = NativeModules.GainlyHealth;
@@ -26,5 +29,12 @@ export const nativeHealthSource: HealthSource = {
       throw new Error('Health data is not available on this device');
     }
     return native.getDay(key);
+  },
+  async getSleep(key) {
+    if (!native?.getSleep) {
+      return [];
+    }
+    const r = await native.getSleep(key);
+    return r?.stages ?? [];
   },
 };

@@ -30,6 +30,10 @@ export function fakeSource(
   return {
     availability: jest.fn(async () => availability),
     requestAccess: jest.fn(async () => true),
+    getSleep: jest.fn(
+      async (_key: string) =>
+        [] as { start: number; end: number; stage: string }[],
+    ),
     getDay: jest.fn(async (key: string) => {
       const d = days[key];
       if (!d) {
