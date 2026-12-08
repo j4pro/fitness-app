@@ -7,7 +7,7 @@ import { Bubble } from './Bubble';
 import { Reveal } from './Reveal';
 import { useSvgId } from './smooth';
 
-const TOP = 30;
+const TOP = 34; // band for the value bubble, above every bar
 const LABEL_H = 18;
 const GAP = 8;
 
@@ -98,7 +98,7 @@ export function BarChart({
         </Svg>
         <Bubble
           x={x(sel) + bw / 2}
-          y={Math.max(0, plotH - h(values[sel] ?? 0) - 30)}
+          y={0}
           width={width}
           text={format(values[sel] ?? 0)}
         />

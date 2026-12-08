@@ -25,7 +25,8 @@ const TABS: Record<string, { label: string; Icon: IconCmp }> = {
 };
 
 const ITEM = 46;
-const ACTIVE_W = 122;
+// Open pill width: icon bubble + gap + padding, plus room for the label.
+const activeWidth = (label: string) => 66 + label.length * 9;
 const PAD = 6;
 
 /** Height the bar occupies above the bottom inset, for screen padding. */
@@ -75,19 +76,21 @@ function Tab({
           {
             width: t.interpolate({
               inputRange: [0, 1],
-              outputRange: [ITEM, ACTIVE_W],
+              outputRange: [ITEM, activeWidth(label)],
             }),
           },
         ]}
       >
         {focused ? (
           <Animated.View style={[styles.fill, { opacity: t }]}>
-            <GradientFill
-              id={`tab-${name}`}
-              from={color.tabFrom}
-              to={color.tabTo}
-              radius={ITEM / 2}
-            />
+            {/* Drawn at full width and clipped, so the growing pill reveals it. */}
+            <View style={{ width: activeWidth(label), height: ITEM }}>
+              <GradientFill
+                id={`tab-${name}`}
+                from={color.tabFrom}
+                to={color.tabTo}
+              />
+            </View>
           </Animated.View>
         ) : null}
         <View style={focused ? styles.bubble : undefined}>
@@ -178,7 +181,15 @@ const useStyles = makeStyles(color => ({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  fill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: ITEM / 2,
+    overflow: 'hidden',
+  },
   bubble: {
     width: 36,
     height: 36,
