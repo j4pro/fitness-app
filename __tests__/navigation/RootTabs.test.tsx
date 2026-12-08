@@ -97,3 +97,27 @@ test('only the active tab shows its label', async () => {
   expect(label('Home')).toBeGreaterThan(0);
   expect(label('Hydration')).toBe(0);
 });
+
+test('Week on the Water tab always opens Stats on Week, even after switching to Month', async () => {
+  const r = await render();
+  const press = async (id: string) =>
+    act(async () => {
+      r.root
+        .findAll(
+          n => n.props.testID === id && typeof n.props.onPress === 'function',
+        )[0]
+        .props.onPress();
+    });
+  const selected = (id: string) =>
+    r.root.findAll(
+      n => n.props.testID === id && n.props.accessibilityState?.selected,
+    ).length > 0;
+  await press('tab-Hydration');
+  await press('seg-week');
+  expect(selected('range-week')).toBe(true);
+  await press('range-month');
+  expect(selected('range-month')).toBe(true);
+  await press('tab-Hydration');
+  await press('seg-week');
+  expect(selected('range-week')).toBe(true);
+});

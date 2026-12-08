@@ -36,9 +36,16 @@ interface Props {
   onBack?(): void;
   onOpenDay(key: string): void;
   initialRange?: Range;
+  /** Changes on every request, so the same range can be re-applied. */
+  rangeRequestAt?: number;
 }
 
-export function HistoryScreen({ onBack, onOpenDay, initialRange }: Props) {
+export function HistoryScreen({
+  onBack,
+  onOpenDay,
+  initialRange,
+  rangeRequestAt,
+}: Props) {
   const styles = useStyles();
   useHydration(); // re-render when drinks change anywhere
   const { store, now } = useHydrationDeps();
@@ -50,7 +57,7 @@ export function HistoryScreen({ onBack, onOpenDay, initialRange }: Props) {
     if (initialRange) {
       setRange(initialRange);
     }
-  }, [initialRange]);
+  }, [initialRange, rangeRequestAt]);
   const today = now();
   const todayKey = dayKey(today);
   const [cursor, setCursor] = useState({

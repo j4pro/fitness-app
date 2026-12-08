@@ -15,11 +15,13 @@ import { FloatingTabBar } from './FloatingTabBar';
 export type RootTabParamList = {
   Home: undefined;
   Hydration: undefined;
-  Stats: { range?: Range } | undefined;
+  // `at` makes each request distinct so a repeated choice still applies.
+  Stats: { range?: Range; at?: number } | undefined;
   Profile: undefined;
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
+let statsRequests = 0;
 
 function HydrationRoute({
   navigation,
@@ -29,7 +31,9 @@ function HydrationRoute({
   const stack = navigation.getParent();
   return (
     <HydrationScreen
-      onOpenHistory={range => navigation.navigate('Stats', { range })}
+      onOpenHistory={range =>
+        navigation.navigate('Stats', { range, at: ++statsRequests })
+      }
       onOpenDay={key => {
         if (key !== dayKey(now())) {
           stack?.navigate('Day', { key });
@@ -46,6 +50,7 @@ function StatsRoute({
   return (
     <HistoryScreen
       initialRange={route.params?.range}
+      rangeRequestAt={route.params?.at}
       onOpenDay={key => navigation.getParent()?.navigate('Day', { key })}
     />
   );
