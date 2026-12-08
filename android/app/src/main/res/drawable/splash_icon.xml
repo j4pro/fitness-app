@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ launch icon: the 112dp logo tile centred on the 288dp splash
+     canvas, so it matches the animated in-app splash exactly. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_logo"
+    android:inset="88dp" />
