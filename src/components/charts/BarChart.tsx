@@ -96,12 +96,14 @@ export function BarChart({
             />
           ) : null}
         </Svg>
-        <Bubble
-          x={x(sel) + bw / 2}
-          y={0}
-          width={width}
-          text={format(values[sel] ?? 0)}
-        />
+        {(values[sel] ?? 0) > 0 ? (
+          <Bubble
+            x={x(sel) + bw / 2}
+            y={0}
+            width={width}
+            text={format(values[sel] ?? 0)}
+          />
+        ) : null}
         <View style={[styles.hits, { height: plotH }]}>
           {values.map((_, i) => (
             <Pressable
