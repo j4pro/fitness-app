@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4ED15CC35F4248AFACC91309 /* GainlyScanner.m in Sources */ = {isa = PBXBuildFile; fileRef = D03AF921FC794EAC9E4E0DD6 /* GainlyScanner.m */; };
+		80642334F1424215BAFF9675 /* GainlyScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E12BAEEEC7A64F4E9A31C1CA /* GainlyScanner.swift */; };
 		38BEAF38B93C449FAD73F94B /* GainlyHealth.m in Sources */ = {isa = PBXBuildFile; fileRef = 99D5AD18C4B3479EB00CFB2F /* GainlyHealth.m */; };
 		88ECDEC343774BED850C9763 /* GainlyHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76DAE0EAB32B4AB89FD44F74 /* GainlyHealth.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -28,6 +30,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D03AF921FC794EAC9E4E0DD6 /* GainlyScanner.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GainlyScanner.m; path = gainly/GainlyScanner.m; sourceTree = "<group>"; };
+		E12BAEEEC7A64F4E9A31C1CA /* GainlyScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GainlyScanner.swift; path = gainly/GainlyScanner.swift; sourceTree = "<group>"; };
 		A17CDAE1A96F4C59AA464EFA /* gainly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = gainly.entitlements; path = gainly/gainly.entitlements; sourceTree = "<group>"; };
 		99D5AD18C4B3479EB00CFB2F /* GainlyHealth.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GainlyHealth.m; path = gainly/GainlyHealth.m; sourceTree = "<group>"; };
 		76DAE0EAB32B4AB89FD44F74 /* GainlyHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GainlyHealth.swift; path = gainly/GainlyHealth.swift; sourceTree = "<group>"; };
@@ -70,6 +74,8 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
+				D03AF921FC794EAC9E4E0DD6 /* GainlyScanner.m */,
+				E12BAEEEC7A64F4E9A31C1CA /* GainlyScanner.swift */,
 				A17CDAE1A96F4C59AA464EFA /* gainly.entitlements */,
 				99D5AD18C4B3479EB00CFB2F /* GainlyHealth.m */,
 				76DAE0EAB32B4AB89FD44F74 /* GainlyHealth.swift */,
@@ -286,6 +292,8 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				4ED15CC35F4248AFACC91309 /* GainlyScanner.m in Sources */,
+				80642334F1424215BAFF9675 /* GainlyScanner.swift in Sources */,
 				38BEAF38B93C449FAD73F94B /* GainlyHealth.m in Sources */,
 				88ECDEC343774BED850C9763 /* GainlyHealth.swift in Sources */,
 			);

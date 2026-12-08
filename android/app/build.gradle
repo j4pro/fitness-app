@@ -112,6 +112,8 @@ dependencies {
     implementation("com.facebook.react:react-android")
     // Read-only steps and calories for Move and Burn.
     implementation("androidx.health.connect:connect-client:1.1.0")
+    // Barcode scanning for Fuel (Google code scanner, no camera permission).
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

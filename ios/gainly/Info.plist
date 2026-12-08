@@ -33,6 +33,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Gainly uses the camera only to scan food barcodes when you ask it to.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Gainly reads your steps and calories burned to show your Move and Burn progress. Nothing is shared or written back.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
