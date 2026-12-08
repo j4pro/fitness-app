@@ -7,6 +7,7 @@ import {
 } from 'react-native-safe-area-context';
 import { AppReady } from './src/components/Animated';
 import { SplashIntro } from './src/components/SplashIntro';
+import { HealthProvider } from './src/health/HealthContext';
 import { HydrationProvider } from './src/hydration/HydrationContext';
 import { notifications } from './src/hydration/notifications';
 import { SetupScreen } from './src/hydration/screens/SetupScreen';
@@ -59,7 +60,9 @@ function Themed() {
       />
       <AppReady.Provider value={!splash}>
         <HydrationProvider>
-          <Root />
+          <HealthProvider>
+            <Root />
+          </HealthProvider>
         </HydrationProvider>
       </AppReady.Provider>
       {splash ? (
