@@ -238,3 +238,25 @@ export function ChevronIcon({
     </Svg>
   );
 }
+
+export function StepsIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M8 3c2 0 3 2.2 3 5s-1 4.5-3 4.5S5 10.8 5 8s1-5 3-5zM6 14.5h4.5V17a2.2 2.2 0 0 1-4.5 0zM16 7c2 0 3 2.2 3 5s-1 4.5-3 4.5-3-1.7-3-4.5 1-5 3-5zM14 18.5h4.5V21a2.2 2.2 0 0 1-4.5 0z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function FlameIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.3 2.6-5.6.4 1.8 1.3 2.6 2.1 2.9C11 8.6 11 5.5 12 3z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
