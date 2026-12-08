@@ -43,7 +43,9 @@ test('energy in kJ only is converted to calories', () => {
 });
 
 test('brands may come as a list with language prefixes', () => {
-  expect(parseProduct({ ...product, brands: ['xx:Chobani'] })?.brand).toBe('Chobani');
+  expect(parseProduct({ ...product, brands: ['xx:Chobani'] })?.brand).toBe(
+    'Chobani',
+  );
 });
 
 test('products without a name or energy are skipped', () => {

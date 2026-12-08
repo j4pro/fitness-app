@@ -23,6 +23,7 @@ import {
   nutrientsFor,
   recentFoods,
   toggleFavourite,
+  type Entry,
   type Food,
   type Meal,
 } from './log';
@@ -81,7 +82,7 @@ export function AddFoodSheet({
   meal: Meal | null;
   dayKey: string;
   onClose(): void;
-  onAdded?(name: string, kcal: number): void;
+  onAdded?(entry: Entry): void;
 }) {
   const styles = useStyles();
   const color = useColors();
@@ -194,8 +195,14 @@ export function AddFoodSheet({
     food?: Food,
     g?: number,
   ) => {
-    addEntry(store, dayKey, { meal: shownMeal, name, grams: g, ...n, food });
-    onAdded?.(name, n.kcal);
+    const entry = addEntry(store, dayKey, {
+      meal: shownMeal,
+      name,
+      grams: g,
+      ...n,
+      food,
+    });
+    onAdded?.(entry);
     onClose();
   };
 

@@ -279,8 +279,11 @@ export function FuelScreen({ onBack, backLabel = 'Home' }: Props) {
         meal={adding}
         dayKey={key}
         onClose={() => setAdding(null)}
-        onAdded={(name, kcal) =>
-          setToast({ title: `Added ${name} · ${formatNumber(kcal)} cal` })
+        onAdded={e =>
+          setToast({
+            title: `Added ${e.name} · ${formatNumber(e.kcal)} cal`,
+            undo: () => removeEntry(store, key, e.id),
+          })
         }
       />
     </View>
