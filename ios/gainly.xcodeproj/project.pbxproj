@@ -17,12 +17,12 @@
 		D6BD17EA9023C9F39246B71F /* Autolinked in Frameworks */ = {isa = PBXBuildFile; productRef = 3AFDEFB917B01458307FDE0A /* Autolinked */; };
 		3F1E298E4A2D7CA403A328B5 /* ReactCodegen in Frameworks */ = {isa = PBXBuildFile; productRef = 947DD5EF3BE079FB7F5AFF87 /* ReactCodegen */; };
 		50A8621D202A6CFB97E2C1B5 /* ReactAppDependencyProvider in Frameworks */ = {isa = PBXBuildFile; productRef = F3857EDDA38AFC0011322D6D /* ReactAppDependencyProvider */; };
-		E30A34C7421F4BC28C58CE82 /* Urbanist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */; };
-		34D5D6A3F8C74631AF5EC286 /* Urbanist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */; };
-		98701D6ABFF944B1A6FE0D74 /* Urbanist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */; };
-		A193BC732909474ABD4891EB /* Urbanist-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */; };
-		89D114DEB9F64142A2667FA5 /* Urbanist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */; };
-		F91DD0742ED24C00A9C5D003 /* OFL-Urbanist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */; };
+		146C8FF115DC4C48872E2DA8 /* Figtree-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D2D52692D177497BAF7FC37D /* Figtree-ExtraBold.ttf */; };
+		BA6DBAD0A29D45D0B9354056 /* Figtree-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BF39E3CF1D95444486F22A13 /* Figtree-Bold.ttf */; };
+		63DF7C88476D458EAA103A5C /* Figtree-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B1B7D257E21745B883B761D4 /* Figtree-Medium.ttf */; };
+		50514965794443DFA2652AB3 /* Figtree-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E36FDCA41AD14F2F86F4E247 /* Figtree-Regular.ttf */; };
+		C3C2A3E62D0F44D681BAFE66 /* Figtree-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DF447BB928844F31AA0FDE1A /* Figtree-SemiBold.ttf */; };
+		C6787066E6FC4326B07F4F1A /* OFL-Figtree.txt in Resources */ = {isa = PBXBuildFile; fileRef = 11A1C8382DCF4DBA9DAF2EFD /* OFL-Figtree.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,12 +34,12 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = gainly/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = gainly/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		074F3370C5D61C114F081477 /* ReactNativeSPM.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = ReactNativeSPM.xcconfig; path = ReactNativeSPM/ReactNativeSPM.xcconfig; sourceTree = SOURCE_ROOT; };
-		000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */ = {isa = PBXFileReference; name = "Urbanist-Bold.ttf"; path = "../assets/fonts/Urbanist-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */ = {isa = PBXFileReference; name = "Urbanist-Regular.ttf"; path = "../assets/fonts/Urbanist-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */ = {isa = PBXFileReference; name = "Urbanist-SemiBold.ttf"; path = "../assets/fonts/Urbanist-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */ = {isa = PBXFileReference; name = "Urbanist-ExtraBold.ttf"; path = "../assets/fonts/Urbanist-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */ = {isa = PBXFileReference; name = "Urbanist-Medium.ttf"; path = "../assets/fonts/Urbanist-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */ = {isa = PBXFileReference; name = "OFL-Urbanist.txt"; path = "../assets/fonts/OFL-Urbanist.txt"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D2D52692D177497BAF7FC37D /* Figtree-ExtraBold.ttf */ = {isa = PBXFileReference; name = "Figtree-ExtraBold.ttf"; path = "../assets/fonts/Figtree-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		BF39E3CF1D95444486F22A13 /* Figtree-Bold.ttf */ = {isa = PBXFileReference; name = "Figtree-Bold.ttf"; path = "../assets/fonts/Figtree-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		B1B7D257E21745B883B761D4 /* Figtree-Medium.ttf */ = {isa = PBXFileReference; name = "Figtree-Medium.ttf"; path = "../assets/fonts/Figtree-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		E36FDCA41AD14F2F86F4E247 /* Figtree-Regular.ttf */ = {isa = PBXFileReference; name = "Figtree-Regular.ttf"; path = "../assets/fonts/Figtree-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		DF447BB928844F31AA0FDE1A /* Figtree-SemiBold.ttf */ = {isa = PBXFileReference; name = "Figtree-SemiBold.ttf"; path = "../assets/fonts/Figtree-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		11A1C8382DCF4DBA9DAF2EFD /* OFL-Figtree.txt */ = {isa = PBXFileReference; name = "OFL-Figtree.txt"; path = "../assets/fonts/OFL-Figtree.txt"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,12 +112,12 @@
 		7DD265C9DD8B41F1916522BC /* Resources */ = {
 			isa = "PBXGroup";
 			children = (
-				000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */,
-				191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */,
-				1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */,
-				17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */,
-				CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */,
-				68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */,
+				D2D52692D177497BAF7FC37D /* Figtree-ExtraBold.ttf */,
+				BF39E3CF1D95444486F22A13 /* Figtree-Bold.ttf */,
+				B1B7D257E21745B883B761D4 /* Figtree-Medium.ttf */,
+				E36FDCA41AD14F2F86F4E247 /* Figtree-Regular.ttf */,
+				DF447BB928844F31AA0FDE1A /* Figtree-SemiBold.ttf */,
+				11A1C8382DCF4DBA9DAF2EFD /* OFL-Figtree.txt */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -197,12 +197,12 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				E30A34C7421F4BC28C58CE82 /* Urbanist-Bold.ttf in Resources */,
-				34D5D6A3F8C74631AF5EC286 /* Urbanist-Regular.ttf in Resources */,
-				98701D6ABFF944B1A6FE0D74 /* Urbanist-SemiBold.ttf in Resources */,
-				A193BC732909474ABD4891EB /* Urbanist-ExtraBold.ttf in Resources */,
-				89D114DEB9F64142A2667FA5 /* Urbanist-Medium.ttf in Resources */,
-				F91DD0742ED24C00A9C5D003 /* OFL-Urbanist.txt in Resources */,
+				146C8FF115DC4C48872E2DA8 /* Figtree-ExtraBold.ttf in Resources */,
+				BA6DBAD0A29D45D0B9354056 /* Figtree-Bold.ttf in Resources */,
+				63DF7C88476D458EAA103A5C /* Figtree-Medium.ttf in Resources */,
+				50514965794443DFA2652AB3 /* Figtree-Regular.ttf in Resources */,
+				C3C2A3E62D0F44D681BAFE66 /* Figtree-SemiBold.ttf in Resources */,
+				C6787066E6FC4326B07F4F1A /* OFL-Figtree.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

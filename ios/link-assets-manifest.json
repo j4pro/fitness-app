@@ -2,28 +2,28 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "assets/fonts/OFL-Urbanist.txt",
-      "sha1": "a5acdf4da1ecdbf4c60d318774dd85085dc33561"
+      "path": "assets/fonts/Figtree-Bold.ttf",
+      "sha1": "c9ad837b0fea9924ef0de0b679d35ac6d956fed3"
     },
     {
-      "path": "assets/fonts/Urbanist-Bold.ttf",
-      "sha1": "483f3b53dd3058c7de31e17c2c771b568aae2547"
+      "path": "assets/fonts/Figtree-ExtraBold.ttf",
+      "sha1": "0ab9081e50cf072a5f43d378198757e0978a78d1"
     },
     {
-      "path": "assets/fonts/Urbanist-ExtraBold.ttf",
-      "sha1": "7f5acd35055da7f30157e9f0f9c84702834b8bf1"
+      "path": "assets/fonts/Figtree-Medium.ttf",
+      "sha1": "5a2b9db2a1fd3f43439e7d2a062c69c6eaba4cc3"
     },
     {
-      "path": "assets/fonts/Urbanist-Medium.ttf",
-      "sha1": "26106d7dabc0eaf203c93e40bc2aa57c58f155f0"
+      "path": "assets/fonts/Figtree-Regular.ttf",
+      "sha1": "12d08905ace747fa86ea5e3c70fcc4b84c690383"
     },
     {
-      "path": "assets/fonts/Urbanist-Regular.ttf",
-      "sha1": "526e85779efa77456e0183b0d8f89ea12a16d37d"
+      "path": "assets/fonts/Figtree-SemiBold.ttf",
+      "sha1": "e38d5cfa171e06c5eaeec8749b3a60c428a3d0c9"
     },
     {
-      "path": "assets/fonts/Urbanist-SemiBold.ttf",
-      "sha1": "07f5d8a057db6937072783b688f7b4378e3a988c"
+      "path": "assets/fonts/OFL-Figtree.txt",
+      "sha1": "cb6b70d11a028e30a97f267abc3a3060c1447958"
     }
   ]
 }

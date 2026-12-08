@@ -6,14 +6,14 @@ import {
   type TextStyle,
 } from 'react-native';
 
-// Urbanist, bundled in assets/fonts. One file per weight, referenced
+// Figtree, bundled in assets/fonts. One file per weight, referenced
 // by PostScript name so iOS and Android resolve the same face.
 const FACES: Record<number, string> = {
-  400: 'Urbanist-Regular',
-  500: 'Urbanist-Medium',
-  600: 'Urbanist-SemiBold',
-  700: 'Urbanist-Bold',
-  800: 'Urbanist-ExtraBold',
+  400: 'Figtree-Regular',
+  500: 'Figtree-Medium',
+  600: 'Figtree-SemiBold',
+  700: 'Figtree-Bold',
+  800: 'Figtree-ExtraBold',
 };
 
 export function fontFamilyFor(weight: TextStyle['fontWeight']): string {

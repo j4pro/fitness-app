@@ -14,20 +14,20 @@ function hostStyles(el: React.ReactElement) {
 }
 
 test('maps weights to Plus Jakarta Sans faces', () => {
-  expect(fontFamilyFor(undefined)).toBe('Urbanist-Regular');
-  expect(fontFamilyFor('500')).toBe('Urbanist-Medium');
-  expect(fontFamilyFor('600')).toBe('Urbanist-SemiBold');
-  expect(fontFamilyFor('bold')).toBe('Urbanist-Bold');
-  expect(fontFamilyFor(800)).toBe('Urbanist-ExtraBold');
-  expect(fontFamilyFor('900')).toBe('Urbanist-ExtraBold');
-  expect(fontFamilyFor('300')).toBe('Urbanist-Regular');
+  expect(fontFamilyFor(undefined)).toBe('Figtree-Regular');
+  expect(fontFamilyFor('500')).toBe('Figtree-Medium');
+  expect(fontFamilyFor('600')).toBe('Figtree-SemiBold');
+  expect(fontFamilyFor('bold')).toBe('Figtree-Bold');
+  expect(fontFamilyFor(800)).toBe('Figtree-ExtraBold');
+  expect(fontFamilyFor('900')).toBe('Figtree-ExtraBold');
+  expect(fontFamilyFor('300')).toBe('Figtree-Regular');
 });
 
 test('replaces fontWeight with the matching face so Android renders it too', () => {
   const [s] = hostStyles(
     <Text style={{ fontSize: 20, fontWeight: '800', color: 'red' }}>Hi</Text>,
   );
-  expect(s.fontFamily).toBe('Urbanist-ExtraBold');
+  expect(s.fontFamily).toBe('Figtree-ExtraBold');
   expect(s.fontWeight).toBeUndefined();
   expect(s.fontSize).toBe(20);
   expect(s.color).toBe('red');
@@ -35,7 +35,7 @@ test('replaces fontWeight with the matching face so Android renders it too', () 
 
 test('plain text gets the regular face', () => {
   const [s] = hostStyles(<Text>Hi</Text>);
-  expect(s.fontFamily).toBe('Urbanist-Regular');
+  expect(s.fontFamily).toBe('Figtree-Regular');
 });
 
 test('nested text inherits unless it sets its own weight', () => {
@@ -45,7 +45,7 @@ test('nested text inherits unless it sets its own weight', () => {
       <Text style={{ fontWeight: '500' }}> · 21:52</Text>
     </Text>,
   );
-  expect(outer.fontFamily).toBe('Urbanist-SemiBold');
+  expect(outer.fontFamily).toBe('Figtree-SemiBold');
   expect(plain.fontFamily).toBeUndefined();
-  expect(weighted.fontFamily).toBe('Urbanist-Medium');
+  expect(weighted.fontFamily).toBe('Figtree-Medium');
 });
