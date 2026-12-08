@@ -1,10 +1,6 @@
 import React from 'react';
 import { act } from 'react-test-renderer';
-import {
-  normalizeDay,
-  readDay,
-  refreshDay,
-} from '../../src/health/cache';
+import { normalizeDay, readDay, refreshDay } from '../../src/health/cache';
 import { fakeSource, sampleDay } from '../../test/healthHelpers';
 import {
   HealthProvider,
@@ -46,9 +42,7 @@ function Probe() {
   const { day } = useHealthDay('2026-12-10');
   const { status, connect } = useHealthAccess();
   const steps = day ? day.steps.reduce((a, b) => a + b, 0) : 'none';
-  return (
-    <Text testID="probe" onPress={connect}>{`${status}:${steps}`}</Text>
-  );
+  return <Text testID="probe" onPress={connect}>{`${status}:${steps}`}</Text>;
 }
 
 test('connecting fetches today and the hook updates', async () => {

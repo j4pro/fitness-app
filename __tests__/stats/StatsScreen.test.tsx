@@ -5,6 +5,7 @@ import { addLog, saveSettings } from '../../src/hydration/repository';
 import { createMemoryStore } from '../../src/hydration/store';
 import { DEFAULT_SETTINGS } from '../../src/hydration/types';
 import { allText, fakeNotifier, renderWith } from '../../test/hydrationHelpers';
+import { sampleDay } from '../../test/healthHelpers';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -29,7 +30,7 @@ const pressables = (r: any, id: string) =>
     (n: any) => n.props.testID === id && typeof n.props.onPress === 'function',
   );
 
-async function render(feature?: 'hydrate') {
+async function render(feature?: 'hydrate' | 'move') {
   return renderWith(<StatsScreen onOpenDay={jest.fn()} feature={feature} />, {
     store: store(),
     now: () => thu,
@@ -73,5 +74,24 @@ test('choosing Hydrate shows its water history', async () => {
     r.root.findAll((n: any) => n.props.testID === 'history-screen').length,
   ).toBeGreaterThan(0);
   expect(allText(r)).toContain('Average a day');
+  await act(async () => r.unmount());
+});
+
+test('Move in Stats shows average steps a day', async () => {
+  const s = store();
+  s.set('health.day.2026-12-09', JSON.stringify(sampleDay(6000, 300)));
+  s.set('health.day.2026-12-10', JSON.stringify(sampleDay(10000, 600)));
+  const r = await renderWith(
+    <StatsScreen onOpenDay={jest.fn()} feature="move" />,
+    {
+      store: s,
+      now: () => thu,
+      notifier: fakeNotifier(),
+    },
+  );
+  const t = allText(r);
+  expect(t).toContain('Average a day');
+  expect(t).toContain('8,000');
+  expect(t).toContain('1 / 2');
   await act(async () => r.unmount());
 });

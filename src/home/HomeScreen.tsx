@@ -12,7 +12,12 @@ import { BellIcon, DropIcon, PlusIcon } from '../components/icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { Text } from '../components/Text';
 import { featureById, FEATURES } from '../features/registry';
-import type { FeatureDescriptor, FeatureToday } from '../features/types';
+import type {
+  FeatureDescriptor,
+  FeatureId,
+  FeatureToday,
+} from '../features/types';
+import { overallPercent, useLiveToday } from '../features/useLiveToday';
 import { clockTime } from '../hydration/components/clockTime';
 import { useHydrationDeps } from '../hydration/HydrationContext';
 import { useHydration } from '../hydration/useHydration';
@@ -108,9 +113,8 @@ export function HomeScreen() {
   const open = (f: FeatureDescriptor) =>
     navigation.navigate(...([f.route, { from: 'Home' }] as never));
 
-  const water = h.goal ? Math.min(1, h.total / h.goal) : 0;
-  // Average of live features' daily progress (only Hydrate for now).
-  const overall = Math.round(water * 100);
+  const today = useLiveToday();
+  const overall = overallPercent(today);
   const line =
     overall >= 100
       ? 'Every goal done today 🎉'
@@ -118,15 +122,18 @@ export function HomeScreen() {
   const live = FEATURES.filter(f => f.status === 'live');
   const soon = FEATURES.filter(f => f.status === 'soon');
   const hydrateF = featureById('hydrate')!;
-  const rings = [
-    { f: featureById('move')!, progress: 0, text: 'Soon' },
-    { f: featureById('burn')!, progress: 0, text: 'Soon' },
-    {
-      f: hydrateF,
-      progress: water,
-      text: `${formatAmount(h.total, unit)} of ${formatAmount(h.goal, unit)}`,
-    },
-  ];
+  const ringText = (id: FeatureId) => {
+    const t = today[id];
+    if (!t || t.progress === null) {
+      return 'Connect to see';
+    }
+    return id === 'burn' ? t.caption : `${t.value} ${t.caption}`;
+  };
+  const rings = (['move', 'burn', 'hydrate'] as FeatureId[]).map(id => ({
+    f: featureById(id)!,
+    progress: today[id]?.progress ?? 0,
+    text: ringText(id),
+  }));
 
   return (
     <View style={styles.screen}>
@@ -225,7 +232,7 @@ export function HomeScreen() {
                     <Text
                       style={[
                         styles.legendValue,
-                        r.text === 'Soon' && styles.legendSoon,
+                        r.text === 'Connect to see' && styles.legendSoon,
                       ]}
                     >
                       {r.text}

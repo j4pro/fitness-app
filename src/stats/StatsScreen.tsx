@@ -7,7 +7,8 @@ import { RingStack } from '../components/charts/RingStack';
 import { Glass } from '../components/Glass';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { Text } from '../components/Text';
-import { liveFeatures, weeklyScore } from '../features/registry';
+import { featureById, liveFeatures, weeklyScore } from '../features/registry';
+import { ActivityStats, burnStats, moveStats } from './ActivityStats';
 import type { FeatureDescriptor, FeatureId } from '../features/types';
 import { addDays, weekDays } from '../hydration/day';
 import { useHydrationDeps } from '../hydration/HydrationContext';
@@ -202,6 +203,19 @@ export function StatsScreen({
     <StatsHeader selected={selected} onSelect={setSelected} tabBack={tabBack} />
   );
 
+  if (selected === 'move' || selected === 'burn') {
+    const f = featureById(selected)!;
+    return (
+      <ActivityStats
+        key={selected}
+        config={selected === 'move' ? moveStats(f) : burnStats(f)}
+        header={header}
+        initialRange={initialRange}
+        rangeRequestAt={rangeRequestAt}
+      />
+    );
+  }
+
   if (selected === 'hydrate') {
     return (
       <HistoryScreen
@@ -234,8 +248,8 @@ export function StatsScreen({
           <Glass style={styles.card}>
             <Text style={styles.cardTitle}>More on the way</Text>
             <Text style={styles.hint}>
-              Steps, calories, food and sleep will appear here as they arrive,
-              each with its own charts.
+              Food and sleep will appear here as they arrive, each with its own
+              charts.
             </Text>
           </Glass>
         </FadeInUp>

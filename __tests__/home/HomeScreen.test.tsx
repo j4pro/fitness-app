@@ -5,6 +5,8 @@ import { addLog, saveSettings } from '../../src/hydration/repository';
 import { getAppStore } from '../../src/hydration/store';
 import { DEFAULT_SETTINGS } from '../../src/hydration/types';
 import { saveProfile } from '../../src/profile/profile';
+import { dayKey } from '../../src/hydration/day';
+import { sampleDay } from '../../test/healthHelpers';
 
 jest.useFakeTimers();
 
@@ -14,12 +16,18 @@ afterEach(async () => {
   current = undefined;
 });
 
-async function render(name = '') {
+async function render(name = '', health = false) {
   const store = getAppStore();
   store.keys().forEach(k => store.remove(k));
   saveSettings(store, { ...DEFAULT_SETTINGS, setupDone: true }, new Date());
   saveProfile(store, { name });
   addLog(store, 1000, new Date());
+  if (health) {
+    store.set(
+      `health.day.${dayKey(new Date())}`,
+      JSON.stringify(sampleDay(4000, 250)),
+    );
+  }
   await act(async () => {
     current = ReactTestRenderer.create(<App />);
   });
@@ -75,4 +83,11 @@ test('coming-soon features say so and cannot be opened', async () => {
       ),
     ).toHaveLength(0);
   }
+});
+
+test('overall progress averages every feature that has data today', async () => {
+  const r = await render('', true);
+  // water 40%, steps 4,000/8,000 = 50%, moving 250/500 = 50% -> 47%
+  expect(textOf(r, 'home-header').join(' ')).toContain('47%');
+  expect(textOf(r, 'feature-move').join(' ')).toContain('4,000');
 });
