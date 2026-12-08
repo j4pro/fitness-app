@@ -10,6 +10,7 @@ import { BurnScreen } from '../burn/BurnScreen';
 import { DayScreen } from '../hydration/screens/DayScreen';
 import { FuelScreen } from '../fuel/FuelScreen';
 import { MoveScreen } from '../move/MoveScreen';
+import { RestScreen } from '../rest/RestScreen';
 import { HydrationScreen } from '../hydration/screens/HydrationScreen';
 import { RootTabs, type RootTabParamList } from './RootTabs';
 
@@ -20,6 +21,7 @@ export type RootStackParamList = {
   Move: { from?: string } | undefined;
   Burn: { from?: string } | undefined;
   Fuel: { from?: string } | undefined;
+  Rest: { from?: string } | undefined;
   Day: { key: string };
 };
 
@@ -102,6 +104,18 @@ function FuelRoute({
   );
 }
 
+function RestRoute({
+  navigation,
+  route,
+}: NativeStackScreenProps<RootStackParamList, 'Rest'>) {
+  return (
+    <RestScreen
+      backLabel={route.params?.from ?? 'Home'}
+      onBack={() => navigation.goBack()}
+    />
+  );
+}
+
 /** Tabs at the root; feature screens and past days push on top. */
 export function RootStack() {
   return (
@@ -119,6 +133,7 @@ export function RootStack() {
       <Stack.Screen name="Move" component={MoveRoute} />
       <Stack.Screen name="Burn" component={BurnRoute} />
       <Stack.Screen name="Fuel" component={FuelRoute} />
+      <Stack.Screen name="Rest" component={RestRoute} />
       <Stack.Screen name="Day" component={DayRoute} />
     </Stack.Navigator>
   );

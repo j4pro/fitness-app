@@ -21,12 +21,13 @@ test('features in order, each with a plain subtitle', () => {
   ]);
 });
 
-test('Hydrate, Move, Burn and Fuel are live', () => {
+test('Hydrate, Move, Burn, Fuel and Rest are live', () => {
   expect(liveFeatures().map(f => f.id)).toEqual([
     'hydrate',
     'move',
     'burn',
     'fuel',
+    'rest',
   ]);
 });
 

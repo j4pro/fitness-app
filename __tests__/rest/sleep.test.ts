@@ -8,7 +8,8 @@ import {
 } from '../../src/rest/sleep';
 import { createMemoryStore } from '../../src/hydration/store';
 
-const t = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
+const t = (d: number, h: number, m = 0) =>
+  new Date(2026, 11, d, h, m).getTime();
 
 test('a night from stages: first to last asleep, minus time awake', () => {
   const n = nightFromStages([
@@ -21,11 +22,18 @@ test('a night from stages: first to last asleep, minus time awake', () => {
   expect(new Date(n.bed).getHours()).toBe(23);
   expect(new Date(n.wake).getMinutes()).toBe(25);
   expect(n.minutes).toBe(7 * 60);
-  expect(n.byStage).toMatchObject({ light: 115, deep: 90, awake: 20, rem: 215 });
+  expect(n.byStage).toMatchObject({
+    light: 115,
+    deep: 90,
+    awake: 20,
+    rem: 215,
+  });
 });
 
 test('no asleep stages means no night', () => {
-  expect(nightFromStages([{ start: t(9, 23), end: t(10, 6), stage: 'inBed' }])).toBeNull();
+  expect(
+    nightFromStages([{ start: t(9, 23), end: t(10, 6), stage: 'inBed' }]),
+  ).toBeNull();
 });
 
 test('a hand-logged night wins over health data and keeps its rating', () => {

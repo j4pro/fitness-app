@@ -1,10 +1,11 @@
-import { DumbbellIcon, MoonIcon } from '../components/icons';
+import { DumbbellIcon } from '../components/icons';
 import { weekDays } from '../hydration/day';
 import type { KeyValueStore } from '../hydration/store';
 import { burn } from './burn';
 import { fuel } from './fuel';
 import { hydrate } from './hydrate';
 import { move } from './move';
+import { rest } from './rest';
 import type { FeatureDescriptor } from './types';
 
 const soon = (f: Omit<FeatureDescriptor, 'status'>): FeatureDescriptor => ({
@@ -18,13 +19,7 @@ export const FEATURES: FeatureDescriptor[] = [
   move,
   burn,
   fuel,
-  soon({
-    id: 'rest',
-    name: 'Rest',
-    subtitle: 'Sleep',
-    colors: { from: '#A7AEF5', to: '#454CA0' },
-    Icon: MoonIcon,
-  }),
+  rest,
   soon({
     id: 'train',
     name: 'Train',
