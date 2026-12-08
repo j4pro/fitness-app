@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 export const tokens = {
   // "Calm Sage": off-white instead of pure white, soft green-charcoal instead
   // of black, and a muted mid-spectrum green accent for low-glare reading.
@@ -25,7 +27,9 @@ export const tokens = {
     // Soft-glass direction
     bgGlow: '#D6E6DA',
     bgGlow2: '#E4EDE2',
-    glass: 'rgba(255,255,255,0.58)',
+    // Android paints elevation shadows underneath the view, so a translucent
+    // surface shows a grey box through it. Use the same tint, pre-blended.
+    glass: Platform.OS === 'android' ? '#F8FAF8' : 'rgba(255,255,255,0.58)',
     glassBorder: 'rgba(255,255,255,0.9)',
     heroTop: '#2F3B33',
     heroBottom: '#1E2621',

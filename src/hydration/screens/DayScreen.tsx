@@ -158,7 +158,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
 
         <DaySlide dayKey={dayKey}>
           <View style={styles.hero}>
-            <Svg style={StyleSheet.absoluteFill}>
+            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
               <Defs>
                 <LinearGradient id="dayHero" x1="0" y1="0" x2="1" y2="1">
                   <Stop offset="0" stopColor={color.heroTop} />
@@ -288,6 +288,7 @@ const styles = StyleSheet.create({
   },
   navText: { fontSize: font.small + 1, fontWeight: '700', color: color.muted },
   hero: {
+    backgroundColor: color.heroBottom,
     borderRadius: radius.xl,
     overflow: 'hidden',
     flexDirection: 'row',

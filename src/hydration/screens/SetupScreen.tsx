@@ -84,7 +84,7 @@ function BobbingDrop() {
         ]}
       />
       <View style={styles.badge}>
-        <Svg style={StyleSheet.absoluteFill}>
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
           <Defs>
             <LinearGradient id="setupTile" x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor={color.heroTop} />
@@ -193,6 +193,7 @@ const styles = StyleSheet.create({
     width: BADGE,
     height: BADGE,
     borderRadius: radius.xl,
+    backgroundColor: color.heroBottom,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

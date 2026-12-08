@@ -153,7 +153,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
         ) : null}
 
         <View style={styles.hero}>
-          <Svg style={StyleSheet.absoluteFill}>
+          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
             <Defs>
               <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0" stopColor={color.heroTop} />
@@ -306,6 +306,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   hero: {
+    backgroundColor: color.heroBottom,
     borderRadius: radius.xl,
     overflow: 'hidden',
     flexDirection: 'row',
