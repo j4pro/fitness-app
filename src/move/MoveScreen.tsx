@@ -136,18 +136,27 @@ export function MoveScreen({ onBack, backLabel = 'Home' }: Props) {
                   <Text style={styles.cardTitle}>Today</Text>
                   <Text style={styles.cardSub}>steps each hour</Text>
                 </View>
-                <AreaChart
-                  values={hours.length ? hours : [0, 0]}
-                  labels={hours.map((_, i) => hourLabel(i + FIRST_HOUR))}
-                  color={move.colors.to}
-                  width={chartW}
-                  height={150}
-                  labelEvery={4}
-                  format={v => `${formatNumber(v)} steps`}
-                />
-                <Text style={styles.hint}>
-                  Higher line = more walking that hour.
-                </Text>
+                {steps === 0 ? (
+                  <Text style={styles.empty}>
+                    No steps yet today. Carry your phone or wear your watch and
+                    they'll show up here.
+                  </Text>
+                ) : (
+                  <AreaChart
+                    values={hours.length ? hours : [0, 0]}
+                    labels={hours.map((_, i) => hourLabel(i + FIRST_HOUR))}
+                    color={move.colors.to}
+                    width={chartW}
+                    height={150}
+                    labelEvery={4}
+                    format={v => `${formatNumber(v)} steps`}
+                  />
+                )}
+                {steps > 0 ? (
+                  <Text style={styles.hint}>
+                    Higher line = more walking that hour.
+                  </Text>
+                ) : null}
               </Glass>
             </FadeInUp>
 
@@ -264,6 +273,13 @@ const useStyles = makeStyles(color => ({
   },
   cardTitle: { fontSize: 16, fontWeight: '800', color: color.charcoal },
   cardSub: { fontSize: 13, fontWeight: '600', color: color.muted },
+  empty: {
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+    color: color.charcoalSoft,
+    paddingVertical: space.l,
+  },
   hint: {
     fontSize: 13,
     fontWeight: '500',

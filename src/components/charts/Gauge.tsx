@@ -103,7 +103,7 @@ export function Gauge({
               y1={ay}
               x2={bx}
               y2={by}
-              stroke={i / TICKS <= p ? from : c.track}
+              stroke={p > 0 && i / TICKS <= p ? from : c.track}
               strokeWidth={3}
               strokeLinecap="round"
             />
@@ -116,25 +116,29 @@ export function Gauge({
           strokeWidth={13}
           strokeLinecap="round"
         />
-        <AnimatedPath
-          d={track}
-          fill="none"
-          stroke={from}
-          strokeOpacity={0.3}
-          strokeWidth={21}
-          strokeLinecap="round"
-          strokeDasharray={`${len} ${len}`}
-          strokeDashoffset={offset}
-        />
-        <AnimatedPath
-          d={track}
-          fill="none"
-          stroke={`url(#${id})`}
-          strokeWidth={13}
-          strokeLinecap="round"
-          strokeDasharray={`${len} ${len}`}
-          strokeDashoffset={offset}
-        />
+        {p > 0 ? (
+          <>
+            <AnimatedPath
+              d={track}
+              fill="none"
+              stroke={from}
+              strokeOpacity={0.3}
+              strokeWidth={21}
+              strokeLinecap="round"
+              strokeDasharray={`${len} ${len}`}
+              strokeDashoffset={offset}
+            />
+            <AnimatedPath
+              d={track}
+              fill="none"
+              stroke={`url(#${id})`}
+              strokeWidth={13}
+              strokeLinecap="round"
+              strokeDasharray={`${len} ${len}`}
+              strokeDashoffset={offset}
+            />
+          </>
+        ) : null}
         {p > 0 ? (
           <>
             <Circle cx={ex} cy={ey} r={10} fill="#FFFFFF" />

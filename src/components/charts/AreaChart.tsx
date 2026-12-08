@@ -120,7 +120,7 @@ export function AreaChart({
         </View>
         <View style={styles.labels}>
           {labels.map((l, i) =>
-            i % every === 0 || i === n - 1 ? (
+            i % every === 0 || (i === n - 1 && i % every >= every / 2) ? (
               <Text
                 key={i}
                 style={[

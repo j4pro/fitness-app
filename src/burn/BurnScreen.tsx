@@ -131,19 +131,28 @@ export function BurnScreen({ onBack, backLabel = 'Home' }: Props) {
                   <Text style={styles.cardTitle}>From moving, by hour</Text>
                   <Text style={styles.cardSub}>calories</Text>
                 </View>
-                <BarChart
-                  values={hours.length ? hours.map(Math.round) : [0]}
-                  labels={hours.map((_, i) => shortHour(i + FIRST_HOUR))}
-                  from={burn.colors.from}
-                  to={burn.colors.to}
-                  width={chartW}
-                  height={160}
-                  activeIndex={Math.max(0, busiest)}
-                  format={v => `${formatNumber(v)} cal`}
-                />
-                <Text style={styles.hint}>
-                  The bright bar is your most active hour.
-                </Text>
+                {active === 0 ? (
+                  <Text style={styles.empty}>
+                    Nothing from moving yet today. A short walk will start
+                    filling this in.
+                  </Text>
+                ) : (
+                  <BarChart
+                    values={hours.length ? hours.map(Math.round) : [0]}
+                    labels={hours.map((_, i) => shortHour(i + FIRST_HOUR))}
+                    from={burn.colors.from}
+                    to={burn.colors.to}
+                    width={chartW}
+                    height={160}
+                    activeIndex={Math.max(0, busiest)}
+                    format={v => `${formatNumber(v)} cal`}
+                  />
+                )}
+                {active > 0 ? (
+                  <Text style={styles.hint}>
+                    The bright bar is your most active hour.
+                  </Text>
+                ) : null}
               </Glass>
             </FadeInUp>
 
@@ -249,6 +258,13 @@ const useStyles = makeStyles(color => ({
   },
   cardTitle: { fontSize: 16, fontWeight: '800', color: color.charcoal },
   cardSub: { fontSize: 13, fontWeight: '600', color: color.muted },
+  empty: {
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+    color: color.charcoalSoft,
+    paddingVertical: space.l,
+  },
   hint: {
     fontSize: 13,
     fontWeight: '500',
