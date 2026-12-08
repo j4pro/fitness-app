@@ -16,6 +16,7 @@ import {
   loadActivitySettings,
   readDay,
   refreshDay,
+  saveActivitySettings,
   setConnected,
   type ActivitySettings,
 } from './cache';
@@ -33,6 +34,8 @@ interface HealthRuntime {
   connected: boolean;
   connect(): Promise<void>;
   refresh(key: string): Promise<void>;
+  /** Tell readers that cached data or settings changed. */
+  notify(): void;
   version: number;
   subscribe(l: () => void): () => void;
 }
@@ -126,6 +129,7 @@ export function HealthProvider({
       connected,
       connect,
       refresh,
+      notify: emit,
       version: version.current,
       subscribe: l => {
         listeners.add(l);
@@ -134,7 +138,7 @@ export function HealthProvider({
         };
       },
     }),
-    [source, availability, connected, connect, refresh, listeners],
+    [source, availability, connected, connect, refresh, listeners, emit],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -205,6 +209,28 @@ export function useHealthDays(keys: string[]): (HealthDay | null)[] {
 
 export function useActivitySettings(): ActivitySettings {
   const { store } = useHydrationDeps();
-  useRuntime();
-  return loadActivitySettings(store);
+  const rt = useRuntime();
+  const raw = useSyncExternalStore(rt.subscribe, () =>
+    store.getString('activity.settings'),
+  );
+  return useMemo(
+    () => loadActivitySettings(store),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [raw],
+  );
+}
+
+/** Save goal changes and refresh every reader. */
+export function useUpdateActivity(): (
+  patch: Partial<ActivitySettings>,
+) => void {
+  const { store } = useHydrationDeps();
+  const rt = useRuntime();
+  return useCallback(
+    patch => {
+      saveActivitySettings(store, { ...loadActivitySettings(store), ...patch });
+      rt.notify();
+    },
+    [store, rt],
+  );
 }
