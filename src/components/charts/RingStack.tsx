@@ -102,19 +102,21 @@ export function RingStack({
               />
               {p > 0 ? (
                 <>
-                  <AnimatedCircle
-                    cx={c}
-                    cy={c}
-                    r={radius}
-                    stroke={r.to}
-                    strokeOpacity={0.28}
-                    strokeWidth={stroke + 6}
-                    strokeLinecap="round"
-                    fill="none"
-                    strokeDasharray={`${circ} ${circ}`}
-                    strokeDashoffset={offset}
-                    transform={`rotate(-90 ${c} ${c})`}
-                  />
+                  {stroke >= 6 ? (
+                    <AnimatedCircle
+                      cx={c}
+                      cy={c}
+                      r={radius}
+                      stroke={r.to}
+                      strokeOpacity={0.28}
+                      strokeWidth={stroke + 6}
+                      strokeLinecap="round"
+                      fill="none"
+                      strokeDasharray={`${circ} ${circ}`}
+                      strokeDashoffset={offset}
+                      transform={`rotate(-90 ${c} ${c})`}
+                    />
+                  ) : null}
                   <AnimatedCircle
                     testID="ring-arc"
                     cx={c}

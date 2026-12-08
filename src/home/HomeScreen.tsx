@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FadeInUp, SpringPressable } from '../components/Animated';
@@ -30,8 +30,17 @@ const noToday = () => NONE;
 const noSpark = () => [] as number[];
 
 /** Live feature tile: value, plain label and a 7-day sparkline. */
-function LiveTile({ f, onOpen }: { f: FeatureDescriptor; onOpen(): void }) {
+function LiveTile({
+  f,
+  onOpen,
+  wide,
+}: {
+  f: FeatureDescriptor;
+  onOpen(): void;
+  wide?: boolean;
+}) {
   const styles = useStyles();
+  const screenW = useWindowDimensions().width;
   const today = (f.useToday ?? noToday)();
   const spark = (f.useSpark ?? noSpark)();
   const pct = today.progress === null ? null : Math.round(today.progress * 100);
@@ -42,7 +51,7 @@ function LiveTile({ f, onOpen }: { f: FeatureDescriptor; onOpen(): void }) {
       accessibilityLabel={`${f.name}, ${f.subtitle}: ${today.value} ${today.caption}`}
       onPress={onOpen}
       scaleTo={0.96}
-      outerStyle={styles.cell}
+      outerStyle={wide ? styles.cellWide : styles.cell}
       style={styles.tile}
     >
       <View style={styles.tileTop}>
@@ -58,8 +67,8 @@ function LiveTile({ f, onOpen }: { f: FeatureDescriptor; onOpen(): void }) {
           <Sparkline
             values={spark}
             color={f.colors.to}
-            width={130}
-            height={26}
+            width={wide ? screenW - (space.l + 2) * 2 - (space.m + 1) * 2 : 130}
+            height={wide ? 34 : 26}
           />
         </View>
       ) : null}
@@ -67,23 +76,21 @@ function LiveTile({ f, onOpen }: { f: FeatureDescriptor; onOpen(): void }) {
   );
 }
 
-/** Dashed placeholder for a feature that isn't built yet. */
-function SoonTile({ f, wide }: { f: FeatureDescriptor; wide?: boolean }) {
+/** Compact chip for a feature that isn't built yet. */
+function SoonChip({ f }: { f: FeatureDescriptor }) {
   const styles = useStyles();
   return (
     <View
       testID={`feature-${f.id}`}
       accessibilityLabel={`${f.name}, ${f.subtitle}, coming soon`}
-      style={[styles.cell, styles.soon, wide && styles.soonWide]}
+      style={styles.soonChip}
     >
-      <View
-        style={[styles.icon, styles.iconSoon, { backgroundColor: f.colors.to }]}
-      >
-        <f.Icon size={16} color="#FFFFFF" />
+      <View style={[styles.soonIcon, { backgroundColor: f.colors.to }]}>
+        <f.Icon size={13} color="#FFFFFF" />
       </View>
-      <View style={wide ? styles.soonTextWide : undefined}>
+      <View>
         <Text style={styles.soonName}>{f.name}</Text>
-        <Text style={styles.tileLabel}>{`${f.subtitle} · Soon`}</Text>
+        <Text style={styles.soonSub}>{`${f.subtitle} · Soon`}</Text>
       </View>
     </View>
   );
@@ -108,8 +115,8 @@ export function HomeScreen() {
     overall >= 100
       ? 'Every goal done today 🎉'
       : `You're ${overall}% through today's goals — keep it up.`;
-  const tiles = FEATURES.filter(f => f.id !== 'train');
-  const train = featureById('train')!;
+  const live = FEATURES.filter(f => f.status === 'live');
+  const soon = FEATURES.filter(f => f.status === 'soon');
   const hydrateF = featureById('hydrate')!;
   const rings = [
     { f: featureById('move')!, progress: 0, text: 'Soon' },
@@ -233,15 +240,25 @@ export function HomeScreen() {
         <FadeInUp delay={160}>
           <Text style={styles.section}>Your features</Text>
           <View style={styles.grid}>
-            {tiles.map(f =>
-              f.status === 'live' ? (
-                <LiveTile key={f.id} f={f} onOpen={() => open(f)} />
-              ) : (
-                <SoonTile key={f.id} f={f} />
-              ),
-            )}
-            <SoonTile f={train} wide />
+            {live.map((f, i) => (
+              <LiveTile
+                key={f.id}
+                f={f}
+                wide={live.length % 2 === 1 && i === live.length - 1}
+                onOpen={() => open(f)}
+              />
+            ))}
           </View>
+          <Text style={[styles.section, styles.soonTitle]}>Coming soon</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.soonRow}
+          >
+            {soon.map(f => (
+              <SoonChip key={f.id} f={f} />
+            ))}
+          </ScrollView>
         </FadeInUp>
 
         <FadeInUp delay={240}>
@@ -390,7 +407,6 @@ const useStyles = makeStyles(color => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconSoon: { opacity: 0.55 },
   tileMeta: { fontSize: 13, fontWeight: '700', color: color.muted },
   tileValue: {
     fontSize: 24,
@@ -406,26 +422,32 @@ const useStyles = makeStyles(color => ({
     right: space.m + 1,
     bottom: space.s,
   },
-  soon: {
-    height: 150,
-    padding: space.m + 1,
-    borderRadius: radius.xl - 4,
+  cellWide: { width: '100%' },
+  soonTitle: { marginTop: space.l, marginBottom: space.s },
+  soonRow: { gap: space.s, paddingRight: space.l },
+  soonChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s + 2,
+    paddingVertical: space.s + 2,
+    paddingLeft: space.s + 2,
+    paddingRight: space.l,
+    borderRadius: radius.pill,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: color.glassBorder,
     backgroundColor: 'rgba(255,255,255,0.18)',
-    justifyContent: 'space-between',
   },
-  soonWide: {
-    width: '100%',
-    height: 76,
-    flexDirection: 'row',
+  soonIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: space.m,
+    justifyContent: 'center',
+    opacity: 0.8,
   },
-  soonTextWide: { flex: 1 },
-  soonName: { fontSize: 17, fontWeight: '800', color: color.charcoal },
+  soonName: { fontSize: 14, fontWeight: '800', color: color.charcoal },
+  soonSub: { fontSize: 13, fontWeight: '600', color: color.muted },
   next: {
     flexDirection: 'row',
     alignItems: 'center',
