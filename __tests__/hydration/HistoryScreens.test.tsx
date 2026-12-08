@@ -2,7 +2,7 @@ import React from 'react';
 import { act } from 'react-test-renderer';
 import { HistoryScreen } from '../../src/hydration/screens/HistoryScreen';
 import { DayScreen } from '../../src/hydration/screens/DayScreen';
-import { WeekStrip } from '../../src/hydration/components/WeekStrip';
+import { WeekBars } from '../../src/hydration/components/WeekBars';
 import { addLog, getDay, saveSettings } from '../../src/hydration/repository';
 import { createMemoryStore } from '../../src/hydration/store';
 import { totalForDay, weekDays } from '../../src/hydration/day';
@@ -147,7 +147,7 @@ test('week strip opens past days and history', async () => {
     met: false,
   }));
   const r = await renderWith(
-    <WeekStrip
+    <WeekBars
       days={days}
       onOpenDay={onOpenDay}
       onOpenHistory={onOpenHistory}
@@ -171,7 +171,7 @@ test('week header summarises goals met so far and offers a History pill', async 
     met: !d.isFuture && [true, false, true, false][i],
   }));
   const r = await renderWith(
-    <WeekStrip days={days} onOpenHistory={jest.fn()} />,
+    <WeekBars days={days} onOpenHistory={jest.fn()} />,
     {
       store: createMemoryStore(),
       now: () => thu,
@@ -184,5 +184,37 @@ test('week header summarises goals met so far and offers a History pill', async 
   expect(pressable(r, 'open-history').props.accessibilityLabel).toBe(
     'Open history',
   );
+  await act(async () => r.unmount());
+});
+
+test('week bars: met days green, today amber, empty today still visible, future muted', async () => {
+  const thu = new Date(2026, 11, 10, 12);
+  const days = weekDays(thu).map((d, i) => ({
+    ...d,
+    pct: d.isFuture ? null : [100, 40, 140, 0][i],
+    met: !d.isFuture && [true, false, true, false][i],
+  }));
+  const r = await renderWith(<WeekBars days={days} />, {
+    store: createMemoryStore(),
+    now: () => thu,
+    notifier: fakeNotifier(),
+  });
+  const bar = (key: string) =>
+    r.root.find((n: any) => n.props.testID === `bar-${key}` && n.props.style)
+      .props.style;
+  const flat = (s: any) => Object.assign({}, ...[s].flat(3).filter(Boolean));
+  const mon = flat(bar('2026-12-07'));
+  const tue = flat(bar('2026-12-08'));
+  const wed = flat(bar('2026-12-09'));
+  const thuBar = flat(bar('2026-12-10'));
+  const fri = flat(bar('2026-12-11'));
+  expect(mon.backgroundColor).toBe(wed.backgroundColor); // both met
+  expect(tue.backgroundColor).not.toBe(mon.backgroundColor);
+  expect(thuBar.backgroundColor).not.toBe(mon.backgroundColor); // today: amber
+  expect(thuBar.backgroundColor).not.toBe(tue.backgroundColor);
+  expect(wed.height).toBe(mon.height); // clamped at 100%
+  expect(thuBar.height).toBeGreaterThan(0); // 0 ml today still shows a stub
+  expect(pressable(r, 'week-2026-12-11').props.disabled).toBe(true);
+  expect(fri.height).toBeGreaterThan(0);
   await act(async () => r.unmount());
 });

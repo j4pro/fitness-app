@@ -61,6 +61,10 @@ const light = {
   navOn: '#F4F8F5',
   navOnText: '#1E2622',
   tabInactive: '#A9B6AD',
+  // bottle drawn on glass
+  bottleFill: 'rgba(255,255,255,0.55)',
+  bottleStroke: 'rgba(255,255,255,0.95)',
+  bottleCap: '#1E2622',
 };
 
 export type Palette = { [K in keyof typeof light]: string };
@@ -107,6 +111,9 @@ const dark: Palette = {
   navOn: '#9BE3B5',
   navOnText: '#0F1311',
   tabInactive: '#7F8B83',
+  bottleFill: 'rgba(233,238,233,0.06)',
+  bottleStroke: 'rgba(233,238,233,0.25)',
+  bottleCap: '#9BE3B5',
 };
 
 export const palettes: Record<Scheme, Palette> = { light, dark };

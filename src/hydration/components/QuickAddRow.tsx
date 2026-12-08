@@ -9,7 +9,8 @@ import {
   PlusIcon,
 } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
-import { makeStyles, useColors } from '../../theme/theme';
+import { makeStyles, useColors, useScheme } from '../../theme/theme';
+import { GradientFill } from '../../components/GradientFill';
 import type { Unit } from '../types';
 import { mlToOz, presetsFor } from '../units';
 
@@ -25,6 +26,7 @@ interface Props {
 export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
   const styles = useStyles();
   const color = useColors();
+  const scheme = useScheme();
   return (
     <View style={styles.row}>
       {presetsFor(unit).map((ml, i) => {
@@ -41,6 +43,14 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
             outerStyle={styles.cell}
             style={[styles.tile, primary ? styles.primary : styles.glass]}
           >
+            {primary ? (
+              <GradientFill
+                id={`qa-${scheme}`}
+                from={color.heroTop}
+                to={color.heroBottom}
+                radius={radius.tile}
+              />
+            ) : null}
             <Icon color={primary ? color.onAccent : color.accent} />
             <Text style={[styles.value, primary && styles.primaryText]}>
               {value}
@@ -82,8 +92,8 @@ const useStyles = makeStyles(color => ({
     ...shadow.card,
   },
   primary: {
-    backgroundColor: color.accent,
-    shadowColor: color.accent,
+    backgroundColor: color.heroBottom,
+    shadowColor: color.heroBottom,
     shadowOpacity: 0.35,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 8 },

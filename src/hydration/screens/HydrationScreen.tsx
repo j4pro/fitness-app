@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
-import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  Defs,
-  LinearGradient,
-  RadialGradient,
-  Rect,
-  Stop,
-} from 'react-native-svg';
 import { greeting } from '../../components/greeting';
+import { Glass } from '../../components/Glass';
+import { Ring } from '../../components/Ring';
+import { Segment } from '../../components/Segment';
+import { TAB_BAR_SPACE } from '../../navigation/FloatingTabBar';
 import { BellIcon, SlidersIcon } from '../../components/icons';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { UndoToast } from '../../components/UndoToast';
@@ -20,8 +16,8 @@ import { PermissionBanner } from '../components/PermissionBanner';
 import { WaterBottle } from '../components/WaterBottle';
 import { QuickAddRow } from '../components/QuickAddRow';
 import { clockTime, TodayList } from '../components/TodayList';
-import { WeekStrip } from '../components/WeekStrip';
-import { atMinute } from '../day';
+import { WeekBars } from '../components/WeekBars';
+import { addDays, atMinute, dayKey } from '../day';
 import { useHydrationDeps } from '../HydrationContext';
 import type { DrinkLog } from '../types';
 import { useHydration } from '../useHydration';
@@ -32,6 +28,12 @@ import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
 const { radius, space, font, shadow } = tokens;
 const UNDO_MS = 6000;
+const SEGMENTS = [
+  { key: 'yesterday' as const, label: 'Yesterday' },
+  { key: 'today' as const, label: 'Today' },
+  { key: 'week' as const, label: 'Week' },
+  { key: 'month' as const, label: 'Month' },
+];
 
 export type HydrationSheet = 'settings' | 'custom' | null;
 
@@ -125,7 +127,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
           styles.content,
           {
             paddingTop: insets.top + space.m,
-            paddingBottom: insets.bottom + 84,
+            paddingBottom: insets.bottom + TAB_BAR_SPACE + space.m,
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -146,42 +148,26 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
           </Pressable>
         </View>
 
-        <WeekStrip
-          days={h.week}
-          onOpenDay={onOpenDay}
-          onOpenHistory={() => onOpenHistory?.('week')}
+        <Segment
+          options={SEGMENTS}
+          value="today"
+          onChange={k => {
+            if (k === 'yesterday') {
+              onOpenDay?.(dayKey(addDays(now(), -1)));
+            } else if (k === 'week' || k === 'month') {
+              onOpenHistory?.(k);
+            }
+          }}
         />
 
         {h.settings.remindersEnabled && h.permission === 'denied' ? (
           <PermissionBanner />
         ) : null}
 
-        <View style={styles.hero}>
-          <SvgFill>
-            <Defs>
-              <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor={color.heroTop} />
-                <Stop offset="1" stopColor={color.heroBottom} />
-              </LinearGradient>
-              <RadialGradient id="glow" cx="100%" cy="0%" r="60%">
-                <Stop
-                  offset="0"
-                  stopColor={color.accentOnDark}
-                  stopOpacity={0.35}
-                />
-                <Stop
-                  offset="1"
-                  stopColor={color.accentOnDark}
-                  stopOpacity={0}
-                />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#hero)" />
-            <Rect width="100%" height="100%" fill="url(#glow)" />
-          </SvgFill>
-          <WaterBottle progress={h.goal ? h.total / h.goal : 0} />
+        <Glass style={styles.hero}>
+          <WaterBottle progress={h.goal ? h.total / h.goal : 0} width={76} />
           <View style={styles.heroText}>
-            <Text style={styles.kicker}>TODAY</Text>
+            <Text style={styles.kicker}>Today</Text>
             <Text style={styles.big}>{formatAmount(h.total, unit)}</Text>
             <Text style={styles.of}>{`of ${formatAmount(h.goal, unit)}`}</Text>
             <Text style={[styles.sub, h.remaining === 0 && styles.subDone]}>
@@ -189,19 +175,36 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
             </Text>
             {h.nextReminderAt ? (
               <View style={styles.chip}>
-                <BellIcon color={color.onDarkSub} />
+                <BellIcon color={color.bgTop} />
                 <Text style={styles.chipText}>{`Next at ${clockTime(
                   h.nextReminderAt,
                 )}`}</Text>
               </View>
             ) : null}
           </View>
-        </View>
+          <View style={styles.ring}>
+            <Ring
+              size={54}
+              stroke={5}
+              progress={h.goal ? h.total / h.goal : 0}
+              color={color.accentDeep}
+              track={color.track}
+            >
+              <Text style={styles.ringText}>{`${pct}%`}</Text>
+            </Ring>
+          </View>
+        </Glass>
 
         <QuickAddRow
           unit={unit}
           onAdd={setConfirmMl}
           onCustom={() => setSheet('custom')}
+        />
+
+        <WeekBars
+          days={h.week}
+          onOpenDay={onOpenDay}
+          onOpenHistory={() => onOpenHistory?.('week')}
         />
 
         <TodayList
@@ -226,7 +229,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
           progress={toast.progress}
           progressFrom={toast.progressFrom}
           icon={toast.icon}
-          bottom={insets.bottom + 64}
+          bottom={insets.bottom + TAB_BAR_SPACE}
           onUndo={async () => {
             const { undo } = toast;
             setToast(null);
@@ -310,48 +313,40 @@ const useStyles = makeStyles(color => ({
   },
   pressed: { opacity: 0.7 },
   hero: {
-    backgroundColor: color.heroBottom,
-    borderRadius: radius.xl,
-    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.l + 2,
-    paddingHorizontal: space.l + 4,
-    paddingVertical: space.l + 2,
-    ...shadow.lifted,
+    gap: space.l,
+    padding: space.l + 2,
   },
   heroText: { flex: 1 },
-  kicker: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: color.onDarkSub,
-  },
+  kicker: { fontSize: font.small + 0.5, fontWeight: '600', color: color.muted },
   big: {
-    fontSize: 36,
+    fontSize: 40,
     fontWeight: '800',
-    color: color.onDark,
-    letterSpacing: -1.2,
-    marginTop: 6,
+    color: color.charcoal,
+    letterSpacing: -1.4,
+    marginTop: 2,
   },
-  of: { fontSize: font.body - 1, fontWeight: '600', color: color.onDarkSub },
+  of: { fontSize: font.body - 1, fontWeight: '600', color: color.muted },
   sub: {
-    fontSize: font.small + 1,
-    fontWeight: '600',
-    color: color.waterTop,
+    fontSize: font.small + 0.5,
+    fontWeight: '700',
+    color: color.accentDeep,
     marginTop: space.s,
   },
-  subDone: { color: color.onDark },
+  subDone: { color: color.charcoal },
   chip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs + 2,
-    backgroundColor: color.onDarkTrack,
+    backgroundColor: color.charcoal,
     borderRadius: radius.pill,
     paddingHorizontal: space.m - 1,
     paddingVertical: space.xs + 3,
     marginTop: space.m,
   },
-  chipText: { fontSize: font.small, fontWeight: '600', color: color.onDark },
+  chipText: { fontSize: font.small, fontWeight: '700', color: color.bgTop },
+  ring: { position: 'absolute', top: space.l, right: space.l },
+  ringText: { fontSize: 11.5, fontWeight: '800', color: color.charcoal },
 }));

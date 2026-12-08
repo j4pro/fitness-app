@@ -5,19 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, {
   Defs,
   Ellipse,
-  LinearGradient,
   Path,
   RadialGradient,
-  Rect,
   Stop,
 } from 'react-native-svg';
 import { FadeInUp, SpringPressable } from '../components/Animated';
 import { Glass } from '../components/Glass';
+import { GradientFill } from '../components/GradientFill';
 import { greeting } from '../components/greeting';
 import { DropIcon, FlameIcon, StepsIcon } from '../components/icons';
 import { Ring } from '../components/Ring';
 import { ScreenBackground } from '../components/ScreenBackground';
-import { SvgFill } from '../components/SvgFill';
 import { Text } from '../components/Text';
 import { atMinute } from '../hydration/day';
 import { useHydrationDeps } from '../hydration/HydrationContext';
@@ -93,28 +91,6 @@ function GlossyDrop() {
         transform="rotate(20 62 74)"
       />
     </Svg>
-  );
-}
-
-function GradientFill({
-  id,
-  from,
-  to,
-}: {
-  id: string;
-  from: string;
-  to: string;
-}) {
-  return (
-    <SvgFill>
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={from} />
-          <Stop offset="1" stopColor={to} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </SvgFill>
   );
 }
 

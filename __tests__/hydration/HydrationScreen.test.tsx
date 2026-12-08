@@ -220,3 +220,22 @@ test('editing a drink from the menu changes its amount', async () => {
   expect(allText(r)).toContain('1.6 L');
   await act(async () => r.unmount());
 });
+
+test('segments: Yesterday opens that day, Week and Month open Stats', async () => {
+  const onOpenDay = jest.fn();
+  const onOpenHistory = jest.fn();
+  const r = await renderWith(
+    <HydrationScreen onOpenDay={onOpenDay} onOpenHistory={onOpenHistory} />,
+    { store: seededStore(), now: () => now, notifier: fakeNotifier() },
+  );
+  await act(async () => byTestId(r, 'seg-yesterday')[0].props.onPress());
+  expect(onOpenDay).toHaveBeenCalledWith('2026-12-09');
+  await act(async () => byTestId(r, 'seg-week')[0].props.onPress());
+  expect(onOpenHistory).toHaveBeenLastCalledWith('week');
+  await act(async () => byTestId(r, 'seg-month')[0].props.onPress());
+  expect(onOpenHistory).toHaveBeenLastCalledWith('month');
+  expect(byTestId(r, 'seg-today')[0].props.accessibilityState).toEqual({
+    selected: true,
+  });
+  await act(async () => r.unmount());
+});

@@ -153,8 +153,8 @@ export function WaterBottle({ progress, width = 82 }: Props) {
       </Defs>
       <Path
         d={BOTTLE}
-        fill="rgba(233,238,233,0.06)"
-        stroke="rgba(233,238,233,0.25)"
+        fill={color.bottleFill}
+        stroke={color.bottleStroke}
         strokeWidth={1.5}
       />
       <G clipPath="url(#bottleClip)">
@@ -205,14 +205,7 @@ export function WaterBottle({ progress, width = 82 }: Props) {
         rx={2}
         fill="rgba(255,255,255,0.10)"
       />
-      <Rect
-        x={32}
-        y={2}
-        width={28}
-        height={8}
-        rx={3}
-        fill={color.accentOnDark}
-      />
+      <Rect x={32} y={2} width={28} height={8} rx={3} fill={color.bottleCap} />
     </Svg>
   );
 }
