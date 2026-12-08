@@ -21,8 +21,21 @@ test('shows the brand, then finishes after the intro', async () => {
     );
   });
   expect(texts(r)).toEqual(
-    expect.arrayContaining(['Gainly', 'Hydrate · Move · Grow']),
+    expect.arrayContaining([
+      'Gainly',
+      'Hydrate',
+      'Move',
+      'Burn',
+      'Fuel',
+      'Rest',
+    ]),
   );
+  // one orbit ring per feature, around the logo
+  expect(
+    r.root.findAll(
+      n => n.props.testID === 'splash-ring' && typeof n.type === 'string',
+    ),
+  ).toHaveLength(5);
   await act(async () => {
     jest.advanceTimersByTime(1000);
   });
@@ -57,7 +70,7 @@ test('once the intro finishes, the logo stays fully drawn while fading', async (
     );
   });
   await act(async () => {
-    jest.advanceTimersByTime(1300); // intro done, fade not finished
+    jest.advanceTimersByTime(1650); // intro done, fade not finished
   });
   const arc = r.root.find(n => n.props.testID === 'splash-arc');
   expect(arc.props.strokeDashoffset).toBeUndefined();
