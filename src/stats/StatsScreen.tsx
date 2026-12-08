@@ -9,6 +9,8 @@ import { ScreenBackground } from '../components/ScreenBackground';
 import { Text } from '../components/Text';
 import { featureById, liveFeatures, weeklyScore } from '../features/registry';
 import { ActivityStats, burnStats, moveStats } from './ActivityStats';
+import { FuelStats } from './FuelStats';
+import { InOutCard } from './InOutCard';
 import type { FeatureDescriptor, FeatureId } from '../features/types';
 import { addDays, weekDays } from '../hydration/day';
 import { useHydrationDeps } from '../hydration/HydrationContext';
@@ -216,6 +218,16 @@ export function StatsScreen({
     );
   }
 
+  if (selected === 'fuel') {
+    return (
+      <FuelStats
+        header={header}
+        initialRange={initialRange}
+        rangeRequestAt={rangeRequestAt}
+      />
+    );
+  }
+
   if (selected === 'hydrate') {
     return (
       <HistoryScreen
@@ -244,12 +256,15 @@ export function StatsScreen({
         <FadeInUp delay={80}>
           <GoalsGrid features={liveFeatures()} />
         </FadeInUp>
+        <FadeInUp delay={120}>
+          <InOutCard />
+        </FadeInUp>
         <FadeInUp delay={160}>
           <Glass style={styles.card}>
             <Text style={styles.cardTitle}>More on the way</Text>
             <Text style={styles.hint}>
-              Food and sleep will appear here as they arrive, each with its own
-              charts.
+              Sleep and workouts will appear here as they arrive, each with its
+              own charts.
             </Text>
           </Glass>
         </FadeInUp>

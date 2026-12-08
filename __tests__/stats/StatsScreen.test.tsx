@@ -30,7 +30,7 @@ const pressables = (r: any, id: string) =>
     (n: any) => n.props.testID === id && typeof n.props.onPress === 'function',
   );
 
-async function render(feature?: 'hydrate' | 'move') {
+async function render(feature?: 'hydrate' | 'move' | 'fuel') {
   return renderWith(<StatsScreen onOpenDay={jest.fn()} feature={feature} />, {
     store: store(),
     now: () => thu,
@@ -93,5 +93,37 @@ test('Move in Stats shows average steps a day', async () => {
   expect(t).toContain('Average a day');
   expect(t).toContain('8,000');
   expect(t).toContain('1 / 2');
+  await act(async () => r.unmount());
+});
+
+test('Fuel in Stats shows average calories and protein', async () => {
+  const s = store();
+  s.set(
+    'fuel.day.2026-12-10',
+    JSON.stringify([
+      {
+        id: 'a',
+        meal: 'lunch',
+        name: 'x',
+        kcal: 2000,
+        protein: 120,
+        carbs: 0,
+        fat: 0,
+        at: 0,
+      },
+    ]),
+  );
+  const r = await renderWith(
+    <StatsScreen onOpenDay={jest.fn()} feature="fuel" />,
+    {
+      store: s,
+      now: () => thu,
+      notifier: fakeNotifier(),
+    },
+  );
+  const t = allText(r);
+  expect(t).toContain('Calories a day');
+  expect(t).toContain('2,000');
+  expect(t).toContain('120 g');
   await act(async () => r.unmount());
 });
