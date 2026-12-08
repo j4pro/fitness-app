@@ -63,6 +63,7 @@ const light = {
   navOnText: '#0F2A1D',
   tabFrom: '#8EF0BA',
   tabTo: '#2FB57A',
+  navEdge: 'rgba(255,255,255,0.06)',
   tabInactive: '#A9B6AD',
   // bottle drawn on glass
   bottleFill: 'rgba(255,255,255,0.55)',
@@ -116,6 +117,7 @@ const dark: Palette = {
   navOnText: '#0F2A1D',
   tabFrom: '#8EF0BA',
   tabTo: '#2FB57A',
+  navEdge: 'rgba(255,255,255,0.14)',
   tabInactive: '#7F8B83',
   bottleFill: 'rgba(233,238,233,0.06)',
   bottleStroke: 'rgba(233,238,233,0.25)',

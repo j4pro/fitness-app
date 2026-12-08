@@ -74,5 +74,5 @@ export function HydrationSettingsSheet({
 }
 
 const useStyles = makeStyles(color => ({
-  error: { color: color.accent, fontSize: tokens.font.small + 1 },
+  error: { color: color.danger, fontSize: tokens.font.small + 1 },
 }));

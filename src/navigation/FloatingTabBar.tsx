@@ -163,6 +163,9 @@ const useStyles = makeStyles(color => ({
     padding: PAD,
     borderRadius: 999,
     backgroundColor: color.nav,
+    // A hairline edge keeps the capsule visible on dark backgrounds.
+    borderWidth: 1,
+    borderColor: color.navEdge,
     ...shadow.lifted,
   },
   item: {
