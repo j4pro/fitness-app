@@ -42,6 +42,10 @@ test('energy in kJ only is converted to calories', () => {
   expect(f?.per100.kcal).toBe(100);
 });
 
+test('brands may come as a list with language prefixes', () => {
+  expect(parseProduct({ ...product, brands: ['xx:Chobani'] })?.brand).toBe('Chobani');
+});
+
 test('products without a name or energy are skipped', () => {
   expect(parseProduct({ ...product, product_name: '' })).toBeNull();
   expect(parseProduct({ ...product, nutriments: {} })).toBeNull();
@@ -50,13 +54,13 @@ test('products without a name or energy are skipped', () => {
 test('search sends a generic app name and no personal data', async () => {
   const fetch = jest.fn(async () => ({
     ok: true,
-    json: async () => ({ products: [product, { product_name: '' }] }),
+    json: async () => ({ hits: [product, { product_name: '' }] }),
   }));
   (globalThis as any).fetch = fetch;
   const foods = await searchFoods('greek yogurt');
   expect(foods.map(f => f.name)).toEqual(['Greek Yogurt']);
   const [url, init] = fetch.mock.calls[0] as unknown as [string, any];
-  expect(url).toContain('search_terms=greek%20yogurt');
+  expect(url).toContain('search.openfoodfacts.org/search?q=greek%20yogurt');
   expect(init.headers['User-Agent']).toBe('Gainly/1.0 (fitness app)');
 });
 

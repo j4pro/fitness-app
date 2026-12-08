@@ -22,9 +22,13 @@ export function parseProduct(p: any): Food | null {
   if (!name || !kcal) {
     return null;
   }
+  const rawBrand = Array.isArray(p?.brands)
+    ? p.brands[0]
+    : String(p?.brands ?? '').split(',')[0];
+  // The search service tags brands with a language, e.g. "xx:Chobani".
   const brand =
-    String(p?.brands ?? '')
-      .split(',')[0]
+    String(rawBrand ?? '')
+      .replace(/^[a-z]{2}:/, '')
       .trim() || undefined;
   const servingG = n(p?.serving_quantity) || undefined;
   return {
@@ -48,14 +52,14 @@ export function parseProduct(p: any): Food | null {
 export async function searchFoods(query: string): Promise<Food[]> {
   const q = encodeURIComponent(query.trim());
   const res = await fetch(
-    `${BASE}/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=25&fields=${FIELDS}`,
+    `https://search.openfoodfacts.org/search?q=${q}&page_size=25&fields=${FIELDS}`,
     { headers: HEADERS },
   );
   if (!res.ok) {
     throw new Error(`Search failed (${res.status})`);
   }
   const body = await res.json();
-  return (body.products ?? [])
+  return (body.hits ?? body.products ?? [])
     .map(parseProduct)
     .filter((f: Food | null): f is Food => !!f);
 }
