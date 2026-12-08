@@ -6,14 +6,14 @@ import {
   type TextStyle,
 } from 'react-native';
 
-// Plus Jakarta Sans, bundled in assets/fonts. One file per weight, referenced
+// Urbanist, bundled in assets/fonts. One file per weight, referenced
 // by PostScript name so iOS and Android resolve the same face.
 const FACES: Record<number, string> = {
-  400: 'PlusJakartaSans-Regular',
-  500: 'PlusJakartaSans-Medium',
-  600: 'PlusJakartaSans-SemiBold',
-  700: 'PlusJakartaSans-Bold',
-  800: 'PlusJakartaSans-ExtraBold',
+  400: 'Urbanist-Regular',
+  500: 'Urbanist-Medium',
+  600: 'Urbanist-SemiBold',
+  700: 'Urbanist-Bold',
+  800: 'Urbanist-ExtraBold',
 };
 
 export function fontFamilyFor(weight: TextStyle['fontWeight']): string {

@@ -17,12 +17,12 @@
 		D6BD17EA9023C9F39246B71F /* Autolinked in Frameworks */ = {isa = PBXBuildFile; productRef = 3AFDEFB917B01458307FDE0A /* Autolinked */; };
 		3F1E298E4A2D7CA403A328B5 /* ReactCodegen in Frameworks */ = {isa = PBXBuildFile; productRef = 947DD5EF3BE079FB7F5AFF87 /* ReactCodegen */; };
 		50A8621D202A6CFB97E2C1B5 /* ReactAppDependencyProvider in Frameworks */ = {isa = PBXBuildFile; productRef = F3857EDDA38AFC0011322D6D /* ReactAppDependencyProvider */; };
-		6F61CF7102F64523AF5D6EE1 /* PlusJakartaSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2A31028CD2D44FFD988947E3 /* PlusJakartaSans-Bold.ttf */; };
-		8A7E1E871C564637B6BA6AC7 /* PlusJakartaSans-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4DE2F02D2D1F46049A14FD04 /* PlusJakartaSans-ExtraBold.ttf */; };
-		7DDEB7A46E134B78A35AFEDE /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7E60722160E44ACF9CFC6A27 /* PlusJakartaSans-Medium.ttf */; };
-		70D384B21A3046438ADDDC84 /* PlusJakartaSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A22E176AA49F480FB8ECDF90 /* PlusJakartaSans-Regular.ttf */; };
-		6FF65E612992425A95197CFE /* PlusJakartaSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 86A41D45833247008C22970F /* PlusJakartaSans-SemiBold.ttf */; };
-		2D57140238894E16AED348DB /* OFL-PlusJakartaSans.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0BF50B8B22264EF695CB5C33 /* OFL-PlusJakartaSans.txt */; };
+		E30A34C7421F4BC28C58CE82 /* Urbanist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */; };
+		34D5D6A3F8C74631AF5EC286 /* Urbanist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */; };
+		98701D6ABFF944B1A6FE0D74 /* Urbanist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */; };
+		A193BC732909474ABD4891EB /* Urbanist-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */; };
+		89D114DEB9F64142A2667FA5 /* Urbanist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */; };
+		F91DD0742ED24C00A9C5D003 /* OFL-Urbanist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,12 +34,12 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = gainly/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = gainly/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		074F3370C5D61C114F081477 /* ReactNativeSPM.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = ReactNativeSPM.xcconfig; path = ReactNativeSPM/ReactNativeSPM.xcconfig; sourceTree = SOURCE_ROOT; };
-		2A31028CD2D44FFD988947E3 /* PlusJakartaSans-Bold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Bold.ttf"; path = "../assets/fonts/PlusJakartaSans-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		4DE2F02D2D1F46049A14FD04 /* PlusJakartaSans-ExtraBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-ExtraBold.ttf"; path = "../assets/fonts/PlusJakartaSans-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		7E60722160E44ACF9CFC6A27 /* PlusJakartaSans-Medium.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Medium.ttf"; path = "../assets/fonts/PlusJakartaSans-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		A22E176AA49F480FB8ECDF90 /* PlusJakartaSans-Regular.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Regular.ttf"; path = "../assets/fonts/PlusJakartaSans-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		86A41D45833247008C22970F /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-SemiBold.ttf"; path = "../assets/fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		0BF50B8B22264EF695CB5C33 /* OFL-PlusJakartaSans.txt */ = {isa = PBXFileReference; name = "OFL-PlusJakartaSans.txt"; path = "../assets/fonts/OFL-PlusJakartaSans.txt"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */ = {isa = PBXFileReference; name = "Urbanist-Bold.ttf"; path = "../assets/fonts/Urbanist-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */ = {isa = PBXFileReference; name = "Urbanist-Regular.ttf"; path = "../assets/fonts/Urbanist-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */ = {isa = PBXFileReference; name = "Urbanist-SemiBold.ttf"; path = "../assets/fonts/Urbanist-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */ = {isa = PBXFileReference; name = "Urbanist-ExtraBold.ttf"; path = "../assets/fonts/Urbanist-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */ = {isa = PBXFileReference; name = "Urbanist-Medium.ttf"; path = "../assets/fonts/Urbanist-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */ = {isa = PBXFileReference; name = "OFL-Urbanist.txt"; path = "../assets/fonts/OFL-Urbanist.txt"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,12 +112,12 @@
 		7DD265C9DD8B41F1916522BC /* Resources */ = {
 			isa = "PBXGroup";
 			children = (
-				2A31028CD2D44FFD988947E3 /* PlusJakartaSans-Bold.ttf */,
-				4DE2F02D2D1F46049A14FD04 /* PlusJakartaSans-ExtraBold.ttf */,
-				7E60722160E44ACF9CFC6A27 /* PlusJakartaSans-Medium.ttf */,
-				A22E176AA49F480FB8ECDF90 /* PlusJakartaSans-Regular.ttf */,
-				86A41D45833247008C22970F /* PlusJakartaSans-SemiBold.ttf */,
-				0BF50B8B22264EF695CB5C33 /* OFL-PlusJakartaSans.txt */,
+				000E1520FD234BE3BB38F87B /* Urbanist-Bold.ttf */,
+				191CA06CF3C34C7285D2463A /* Urbanist-Regular.ttf */,
+				1F4DBAC290094D77AB5877C8 /* Urbanist-SemiBold.ttf */,
+				17D1B126BD124864B546F3FA /* Urbanist-ExtraBold.ttf */,
+				CEA81B5BA0DC4FD58C0FE521 /* Urbanist-Medium.ttf */,
+				68FF569FDF614950A048B2FD /* OFL-Urbanist.txt */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -197,12 +197,12 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				6F61CF7102F64523AF5D6EE1 /* PlusJakartaSans-Bold.ttf in Resources */,
-				8A7E1E871C564637B6BA6AC7 /* PlusJakartaSans-ExtraBold.ttf in Resources */,
-				7DDEB7A46E134B78A35AFEDE /* PlusJakartaSans-Medium.ttf in Resources */,
-				70D384B21A3046438ADDDC84 /* PlusJakartaSans-Regular.ttf in Resources */,
-				6FF65E612992425A95197CFE /* PlusJakartaSans-SemiBold.ttf in Resources */,
-				2D57140238894E16AED348DB /* OFL-PlusJakartaSans.txt in Resources */,
+				E30A34C7421F4BC28C58CE82 /* Urbanist-Bold.ttf in Resources */,
+				34D5D6A3F8C74631AF5EC286 /* Urbanist-Regular.ttf in Resources */,
+				98701D6ABFF944B1A6FE0D74 /* Urbanist-SemiBold.ttf in Resources */,
+				A193BC732909474ABD4891EB /* Urbanist-ExtraBold.ttf in Resources */,
+				89D114DEB9F64142A2667FA5 /* Urbanist-Medium.ttf in Resources */,
+				F91DD0742ED24C00A9C5D003 /* OFL-Urbanist.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

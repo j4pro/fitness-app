@@ -2,28 +2,28 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "assets/fonts/OFL-PlusJakartaSans.txt",
-      "sha1": "06a13446af986261b9604de9c012035fd95b193d"
+      "path": "assets/fonts/OFL-Urbanist.txt",
+      "sha1": "a5acdf4da1ecdbf4c60d318774dd85085dc33561"
     },
     {
-      "path": "assets/fonts/PlusJakartaSans-Bold.ttf",
-      "sha1": "606f1b32433c9b6902d97c657f9b3a2f89bab582"
+      "path": "assets/fonts/Urbanist-Bold.ttf",
+      "sha1": "483f3b53dd3058c7de31e17c2c771b568aae2547"
     },
     {
-      "path": "assets/fonts/PlusJakartaSans-ExtraBold.ttf",
-      "sha1": "1f1ff730addefdfe324657b5db5056fb05b4b43b"
+      "path": "assets/fonts/Urbanist-ExtraBold.ttf",
+      "sha1": "7f5acd35055da7f30157e9f0f9c84702834b8bf1"
     },
     {
-      "path": "assets/fonts/PlusJakartaSans-Medium.ttf",
-      "sha1": "c328c76cab7078b89d925d73809f03c12a00143a"
+      "path": "assets/fonts/Urbanist-Medium.ttf",
+      "sha1": "26106d7dabc0eaf203c93e40bc2aa57c58f155f0"
     },
     {
-      "path": "assets/fonts/PlusJakartaSans-Regular.ttf",
-      "sha1": "ea07d33f23fb6c4856a642d035c463dc99a7f88a"
+      "path": "assets/fonts/Urbanist-Regular.ttf",
+      "sha1": "526e85779efa77456e0183b0d8f89ea12a16d37d"
     },
     {
-      "path": "assets/fonts/PlusJakartaSans-SemiBold.ttf",
-      "sha1": "576ccf10be11652fc309f3682a327a98847c596e"
+      "path": "assets/fonts/Urbanist-SemiBold.ttf",
+      "sha1": "07f5d8a057db6937072783b688f7b4378e3a988c"
     }
   ]
 }
