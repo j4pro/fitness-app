@@ -41,13 +41,18 @@ export const tokens = {
     tabInactive: '#7B857D',
   },
   shadow: {
-    card: {
-      shadowColor: '#283C2D',
-      shadowOpacity: 0.1,
-      shadowRadius: 14,
-      shadowOffset: { width: 0, height: 8 },
-      elevation: 3,
-    },
+    // Android's elevation shadow sits under the whole view and shows through
+    // whenever a card is faded (press, screen transitions). boxShadow only
+    // paints outside the edge, so light cards use it there.
+    card: Platform.select({
+      android: { boxShadow: '0px 6px 14px rgba(40,60,45,0.10)' },
+      default: {
+        shadowColor: '#283C2D',
+        shadowOpacity: 0.1,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 8 },
+      },
+    }),
     lifted: {
       shadowColor: '#1E2822',
       shadowOpacity: 0.28,

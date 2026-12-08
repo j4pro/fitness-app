@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { FadeInUp } from '../../components/Animated';
 import { Glass } from '../../components/Glass';
 import { DropIcon } from '../../components/icons';
 import { useReducedMotion } from '../../components/motion';
 import { ScreenBackground } from '../../components/ScreenBackground';
+import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
 import { useHydration } from '../useHydration';
@@ -84,7 +85,7 @@ function BobbingDrop() {
         ]}
       />
       <View style={styles.badge}>
-        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+        <SvgFill>
           <Defs>
             <LinearGradient id="setupTile" x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor={color.heroTop} />
@@ -92,7 +93,7 @@ function BobbingDrop() {
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#setupTile)" />
-        </Svg>
+        </SvgFill>
         <Animated.View
           style={{
             transform: [

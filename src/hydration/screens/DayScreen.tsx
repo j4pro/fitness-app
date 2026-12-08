@@ -20,6 +20,7 @@ import { BackHeader, RoundButton } from '../../components/BackHeader';
 import { PlusIcon } from '../../components/icons';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { UndoToast } from '../../components/UndoToast';
+import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
 import { TodayList } from '../components/TodayList';
@@ -158,7 +159,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
 
         <DaySlide dayKey={dayKey}>
           <View style={styles.hero}>
-            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+            <SvgFill>
               <Defs>
                 <LinearGradient id="dayHero" x1="0" y1="0" x2="1" y2="1">
                   <Stop offset="0" stopColor={color.heroTop} />
@@ -166,7 +167,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#dayHero)" />
-            </Svg>
+            </SvgFill>
             <Svg width={RING} height={RING}>
               <Circle
                 cx={RING / 2}

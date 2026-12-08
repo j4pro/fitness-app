@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, {
+import {
   Defs,
   LinearGradient,
   RadialGradient,
@@ -153,7 +154,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
         ) : null}
 
         <View style={styles.hero}>
-          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <SvgFill>
             <Defs>
               <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0" stopColor={color.heroTop} />
@@ -174,7 +175,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
             </Defs>
             <Rect width="100%" height="100%" fill="url(#hero)" />
             <Rect width="100%" height="100%" fill="url(#glow)" />
-          </Svg>
+          </SvgFill>
           <WaterBottle progress={h.goal ? h.total / h.goal : 0} />
           <View style={styles.heroText}>
             <Text style={styles.kicker}>TODAY</Text>
