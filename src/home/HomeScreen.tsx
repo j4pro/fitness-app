@@ -253,6 +253,7 @@ export function HomeScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.soonScroll}
             contentContainerStyle={styles.soonRow}
           >
             {soon.map(f => (
@@ -424,7 +425,9 @@ const useStyles = makeStyles(color => ({
   },
   cellWide: { width: '100%' },
   soonTitle: { marginTop: space.l, marginBottom: space.s },
-  soonRow: { gap: space.s, paddingRight: space.l },
+  // Bleeds to the screen edges so chips scroll off-screen, not into the padding.
+  soonScroll: { marginHorizontal: -(space.l + 2) },
+  soonRow: { gap: space.s, paddingHorizontal: space.l + 2 },
   soonChip: {
     flexDirection: 'row',
     alignItems: 'center',
