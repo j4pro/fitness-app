@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '../../components/BackHeader';
-import { BackPill } from '../../components/BackPill';
 import { Glass } from '../../components/Glass';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { Segment } from '../../components/Segment';
@@ -10,7 +9,9 @@ import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
 import { makeStyles } from '../../theme/theme';
 import { TAB_BAR_SPACE } from '../../navigation/FloatingTabBar';
-import { DailyBars } from '../components/DailyBars';
+import { AreaChart } from '../../components/charts/AreaChart';
+import { BarChart } from '../../components/charts/BarChart';
+import { hydrate } from '../../features/hydrate';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { dayKey } from '../day';
 import {
@@ -39,8 +40,8 @@ interface Props {
   initialRange?: Range;
   /** Changes on every request, so the same range can be re-applied. */
   rangeRequestAt?: number;
-  /** As the Stats tab: back pill to the tab you came from. */
-  tabBack?: { label: string; onPress(): void };
+  /** Replaces the title area (Stats puts its score header here). */
+  header?: React.ReactNode;
 }
 
 export function HistoryScreen({
@@ -48,7 +49,7 @@ export function HistoryScreen({
   onOpenDay,
   initialRange,
   rangeRequestAt,
-  tabBack,
+  header,
 }: Props) {
   const styles = useStyles();
   useHydration(); // re-render when drinks change anywhere
@@ -111,24 +112,11 @@ export function HistoryScreen({
           styles.content,
           {
             paddingTop: insets.top + space.m,
-            paddingBottom: insets.bottom + (onBack ? 40 : TAB_BAR_SPACE + 12),
+            paddingBottom: insets.bottom + (header ? TAB_BAR_SPACE + 12 : 40),
           },
         ]}
       >
-        {onBack ? (
-          <BackHeader title="History" onBack={onBack} />
-        ) : (
-          <View style={styles.tabHead}>
-            {tabBack ? (
-              <BackPill
-                testID="stats-back"
-                label={tabBack.label}
-                onPress={tabBack.onPress}
-              />
-            ) : null}
-            <Text style={styles.tabTitle}>Stats</Text>
-          </View>
-        )}
+        {header ?? <BackHeader title="History" onBack={() => onBack?.()} />}
 
         <Segment<Range>
           idPrefix="range"
@@ -140,22 +128,22 @@ export function HistoryScreen({
 
         <View style={styles.stats}>
           <Stat
-            k="DAILY AVERAGE"
+            k="Average a day"
             v={stats.average === null ? '–' : formatAmount(stats.average, unit)}
             sub={`goal ${formatAmount(settings.goalMl, unit)}`}
           />
           <Stat
-            k="GOAL MET"
+            k="Goal reached"
             v={`${stats.goalMet} / ${stats.counted}`}
             sub={range === 'week' ? 'days this week' : 'days this month'}
           />
           <Stat
-            k="STREAK"
+            k="In a row"
             v={days(stats.streak)}
-            sub={`best: ${days(stats.bestStreak)}`}
+            sub={`longest: ${days(stats.bestStreak)}`}
           />
           <Stat
-            k="BEST DAY"
+            k="Best day"
             v={stats.best ? formatAmount(stats.best.total, unit) : '–'}
             sub={stats.best ? formatDayLabel(stats.best.key) : 'no data yet'}
           />
@@ -166,15 +154,39 @@ export function HistoryScreen({
             <Text style={styles.cardTitle}>
               {range === 'week' ? 'Last 7 days' : 'Last 30 days'}
             </Text>
-            <Text style={styles.cardSub}>{`${unit} per day`}</Text>
+            <Text style={styles.cardSub}>water per day</Text>
           </View>
-          <DailyBars
-            days={chartDays}
-            goal={settings.goalMl}
-            unit={unit}
-            width={chartWidth}
-            todayKey={todayKey}
-          />
+          {range === 'week' ? (
+            <BarChart
+              values={chartDays.map(d => d.total)}
+              labels={chartDays.map(d =>
+                d.key === todayKey
+                  ? 'Today'
+                  : formatDayLabel(d.key).slice(0, 3),
+              )}
+              from={hydrate.colors.from}
+              to={hydrate.colors.to}
+              width={chartWidth}
+              height={170}
+              goal={settings.goalMl}
+              activeIndex={chartDays.length - 1}
+              format={v => formatAmount(v, unit)}
+            />
+          ) : (
+            <AreaChart
+              values={chartDays.map(d => d.total)}
+              labels={chartDays.map(d => String(Number(d.key.slice(8))))}
+              color={hydrate.colors.to}
+              width={chartWidth}
+              height={170}
+              format={v => formatAmount(v, unit)}
+            />
+          )}
+          <Text style={styles.hint}>
+            {range === 'week'
+              ? 'Taller bar = more water that day. The line is your goal.'
+              : 'Tap the line to see any day.'}
+          </Text>
         </Glass>
 
         <Glass style={styles.card}>
@@ -206,6 +218,12 @@ function Stat({ k, v, sub }: { k: string; v: string; sub: string }) {
 }
 
 const useStyles = makeStyles(color => ({
+  hint: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: color.muted,
+    marginTop: space.s,
+  },
   tabHead: { gap: space.m },
   tabTitle: {
     fontSize: font.title,

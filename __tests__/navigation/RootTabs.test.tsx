@@ -85,6 +85,7 @@ test('Week and Month on Hydrate open Stats on Hydrate in that range', async () =
   await press(r, 'feature-hydrate');
   await press(r, 'seg-week');
   expect(exists(r, 'history-screen')).toBe(true);
+  expect(selected(r, 'stats-feature-hydrate')).toBe(true);
   expect(selected(r, 'range-week')).toBe(true);
   await press(r, 'range-month');
   await press(r, 'tab-Home');

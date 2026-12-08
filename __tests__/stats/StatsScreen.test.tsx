@@ -1,0 +1,77 @@
+import React from 'react';
+import { act } from 'react-test-renderer';
+import { StatsScreen } from '../../src/stats/StatsScreen';
+import { addLog, saveSettings } from '../../src/hydration/repository';
+import { createMemoryStore } from '../../src/hydration/store';
+import { DEFAULT_SETTINGS } from '../../src/hydration/types';
+import { allText, fakeNotifier, renderWith } from '../../test/hydrationHelpers';
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+jest.useFakeTimers();
+
+const thu = new Date(2026, 11, 10, 12);
+
+function store() {
+  const s = createMemoryStore();
+  saveSettings(s, { ...DEFAULT_SETTINGS, goalMl: 1000, setupDone: true }, thu);
+  addLog(s, 1000, new Date(2026, 11, 7, 9));
+  addLog(s, 1200, new Date(2026, 11, 8, 9));
+  addLog(s, 300, new Date(2026, 11, 9, 9));
+  addLog(s, 1000, new Date(2026, 11, 10, 9));
+  return s;
+}
+
+const pressables = (r: any, id: string) =>
+  r.root.findAll(
+    (n: any) => n.props.testID === id && typeof n.props.onPress === 'function',
+  );
+
+async function render(feature?: 'hydrate') {
+  return renderWith(<StatsScreen onOpenDay={jest.fn()} feature={feature} />, {
+    store: store(),
+    now: () => thu,
+    notifier: fakeNotifier(),
+  });
+}
+
+test('header shows the weekly score in plain words', async () => {
+  const r = await render();
+  const t = allText(r);
+  expect(t).toContain('75');
+  expect(t).toContain('You hit 3 of 4 goals this week');
+  expect(t).toContain('Good progress');
+  await act(async () => r.unmount());
+});
+
+test('feature switcher offers All plus live features only', async () => {
+  const r = await render();
+  expect(pressables(r, 'stats-feature-all')).toHaveLength(1);
+  expect(pressables(r, 'stats-feature-hydrate')).toHaveLength(1);
+  expect(pressables(r, 'stats-feature-move')).toHaveLength(0);
+  await act(async () => r.unmount());
+});
+
+test('All shows a goals grid with a cell per feature and day', async () => {
+  const r = await render();
+  const cell = (key: string) =>
+    r.root.findAll((n: any) => n.props.testID === `grid-hydrate-${key}`)[0];
+  expect(cell('2026-12-07').props.accessibilityLabel).toContain('reached');
+  expect(cell('2026-12-09').props.accessibilityLabel).toContain('missed');
+  expect(cell('2026-12-13').props.accessibilityLabel).toContain('not yet');
+  await act(async () => r.unmount());
+});
+
+test('choosing Hydrate shows its water history', async () => {
+  const r = await render();
+  await act(async () =>
+    pressables(r, 'stats-feature-hydrate')[0].props.onPress(),
+  );
+  expect(
+    r.root.findAll((n: any) => n.props.testID === 'history-screen').length,
+  ).toBeGreaterThan(0);
+  expect(allText(r)).toContain('Average a day');
+  await act(async () => r.unmount());
+});

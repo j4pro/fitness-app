@@ -6,7 +6,8 @@ import {
   type BottomTabScreenProps,
 } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../home/HomeScreen';
-import { HistoryScreen, type Range } from '../hydration/screens/HistoryScreen';
+import type { Range } from '../hydration/screens/HistoryScreen';
+import { StatsScreen } from '../stats/StatsScreen';
 import { FeaturesScreen } from '../features/FeaturesScreen';
 import type { FeatureId } from '../features/types';
 import { ProfileScreen } from '../profile/ProfileScreen';
@@ -41,14 +42,15 @@ function StatsRoute({
   });
   const target = previous && previous !== 'Stats' ? previous : 'Home';
   return (
-    <HistoryScreen
+    <StatsScreen
+      feature={route.params?.feature}
+      initialRange={route.params?.range}
+      rangeRequestAt={route.params?.at}
       tabBack={{
         label: TAB_LABELS[target] ?? 'Home',
         onPress: () =>
           previous ? navigation.goBack() : navigation.navigate('Home'),
       }}
-      initialRange={route.params?.range}
-      rangeRequestAt={route.params?.at}
       onOpenDay={key => navigation.getParent()?.navigate('Day', { key })}
     />
   );
