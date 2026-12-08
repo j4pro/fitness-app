@@ -1,4 +1,11 @@
-import { tokens } from '../../src/theme/tokens';
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import {
+  makeStyles,
+  palettes,
+  ThemeProvider,
+  type Palette,
+} from '../../src/theme/theme';
 
 // WCAG 2.x relative luminance and contrast ratio.
 function luminance(hex: string): number {
@@ -13,46 +20,63 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const c = tokens.color;
+test('both palettes define the same colours', () => {
+  expect(Object.keys(palettes.dark).sort()).toEqual(
+    Object.keys(palettes.light).sort(),
+  );
+});
 
-test('uses the Calm Sage palette', () => {
-  expect(c).toMatchObject({
-    bg: '#EFF2EE',
-    card: '#F8FAF7',
-    charcoal: '#232A25',
-    muted: '#626B64',
-    accent: '#4E8A68',
-    accentOnDark: '#6FAE89',
-    surfaceDark: '#28322C',
-    onDark: '#E9EEE9',
-    danger: '#B5524A',
+describe.each(['light', 'dark'] as const)('%s palette', scheme => {
+  const c: Palette = palettes[scheme];
+
+  test('avoids pure white and pure black', () => {
+    const all = Object.values(c).filter(v => v.startsWith('#'));
+    expect(all).not.toContain('#FFFFFF');
+    expect(all).not.toContain('#000000');
+  });
+
+  test('text: AAA for body, AA for secondary, on bg and cards', () => {
+    for (const surface of [c.card, c.bgTop, c.bgBottom]) {
+      expect(contrast(c.charcoal, surface)).toBeGreaterThanOrEqual(7);
+      expect(contrast(c.muted, surface)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(c.onDark, c.surfaceDark)).toBeGreaterThanOrEqual(7);
+  });
+
+  test('buttons, nav and accents meet the 3:1 minimum', () => {
+    expect(contrast(c.onAccent, c.accent)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.onAccent, c.heroBottom)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.navOnText, c.navOn)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.navIcon, c.nav)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.danger, c.card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.accentDeep, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
-test('avoids pure white and pure black', () => {
-  const all = Object.values(c).filter(v => v.startsWith('#'));
-  expect(all).not.toContain('#FFFFFF');
-  expect(all).not.toContain('#000000');
-});
-
-test('text stays readable: AAA for body, AA for secondary', () => {
-  expect(contrast(c.charcoal, c.card)).toBeGreaterThanOrEqual(7);
-  expect(contrast(c.charcoal, c.bg)).toBeGreaterThanOrEqual(7);
-  expect(contrast(c.muted, c.card)).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(c.onDark, c.surfaceDark)).toBeGreaterThanOrEqual(7);
-});
-
-test('but softer than pure black on white', () => {
-  expect(contrast(c.charcoal, c.card)).toBeLessThan(16);
-});
-
-test('buttons, ring and delete meet the 3:1 minimum', () => {
-  expect(contrast(c.card, c.accent)).toBeGreaterThanOrEqual(3);
-  expect(contrast(c.accentOnDark, c.surfaceDark)).toBeGreaterThanOrEqual(3);
-  expect(contrast(c.danger, c.card)).toBeGreaterThanOrEqual(3);
-  expect(contrast(c.danger, c.dangerSoft)).toBeGreaterThanOrEqual(3);
-});
-
-test('text on the soft green pill meets AA', () => {
-  expect(contrast(c.accentDeep, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
+test('makeStyles builds per scheme and reuses the result', () => {
+  const useStyles = makeStyles(c => ({ box: { backgroundColor: c.card } }));
+  const seen: unknown[] = [];
+  function Probe() {
+    seen.push(useStyles());
+    return null;
+  }
+  let r: ReactTestRenderer.ReactTestRenderer;
+  ReactTestRenderer.act(() => {
+    r = ReactTestRenderer.create(
+      React.createElement(ThemeProvider, { scheme: 'dark' }, React.createElement(Probe)),
+    );
+  });
+  ReactTestRenderer.act(() => {
+    r.update(
+      React.createElement(ThemeProvider, { scheme: 'dark' }, React.createElement(Probe)),
+    );
+  });
+  expect(seen[0]).toEqual({ box: { backgroundColor: palettes.dark.card } });
+  expect(seen[1]).toBe(seen[0]);
+  ReactTestRenderer.act(() => {
+    r.update(
+      React.createElement(ThemeProvider, { scheme: 'light' }, React.createElement(Probe)),
+    );
+  });
+  expect(seen[2]).toEqual({ box: { backgroundColor: palettes.light.card } });
 });

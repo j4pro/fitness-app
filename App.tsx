@@ -16,6 +16,7 @@ import {
   navigationRef,
 } from './src/navigation/navigationRef';
 import { RootStack } from './src/navigation/RootStack';
+import { ThemeProvider, useScheme } from './src/theme/theme';
 
 /** Shows first-run setup until it is done, then the tabs. */
 export function Root() {
@@ -34,15 +35,26 @@ const openedFromNotification = async () =>
   (await notifications.getInitialNotification?.())?.pressActionId === 'default';
 
 function App() {
+  return (
+    <ThemeProvider>
+      <Themed />
+    </ThemeProvider>
+  );
+}
+
+function Themed() {
   const [splash, setSplash] = useState(true);
   const hideSplash = useCallback(() => setSplash(false), []);
+  const scheme = useScheme();
   return (
     // initialWindowMetrics lets the first frame (the splash) draw immediately
     // instead of waiting for a safe-area measurement pass.
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      {/* Light icons on the dark splash; dark icons on the light app screens. */}
+      {/* Light icons on the dark splash and in dark mode. */}
       <StatusBar
-        barStyle={splash ? 'light-content' : 'dark-content'}
+        barStyle={
+          splash || scheme === 'dark' ? 'light-content' : 'dark-content'
+        }
         animated
       />
       <AppReady.Provider value={!splash}>
