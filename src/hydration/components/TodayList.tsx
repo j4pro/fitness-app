@@ -180,7 +180,7 @@ const useStyles = makeStyles(color => ({
     paddingHorizontal: space.s,
     paddingVertical: 3,
   },
-  runText: { fontSize: font.small, fontWeight: '700', color: color.accent },
+  runText: { fontSize: font.small, fontWeight: '700', color: color.accentDeep },
   more: {
     width: 30,
     height: 30,

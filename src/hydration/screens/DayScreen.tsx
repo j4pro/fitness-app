@@ -218,7 +218,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
             onPress={() => setAdding(true)}
             style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
           >
-            <PlusIcon size={20} color={color.accent} />
+            <PlusIcon size={20} color={color.accentDeep} />
             <Text style={styles.addText}>Add a drink you forgot</Text>
           </Pressable>
 
@@ -331,6 +331,10 @@ const useStyles = makeStyles(color => ({
     borderColor: color.glassBorder,
     ...shadow.card,
   },
-  addText: { fontSize: font.body - 1, fontWeight: '700', color: color.accent },
+  addText: {
+    fontSize: font.body - 1,
+    fontWeight: '700',
+    color: color.accentDeep,
+  },
   pressed: { opacity: 0.7 },
 }));

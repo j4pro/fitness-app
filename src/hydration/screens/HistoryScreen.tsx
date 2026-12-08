@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '../../components/BackHeader';
 import { Glass } from '../../components/Glass';
 import { ScreenBackground } from '../../components/ScreenBackground';
+import { Segment } from '../../components/Segment';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
 import { makeStyles } from '../../theme/theme';
@@ -24,6 +25,10 @@ import { formatAmount } from '../units';
 import { useHydration } from '../useHydration';
 
 const { radius, space, font } = tokens;
+const RANGES: { key: Range; label: string }[] = [
+  { key: 'week', label: 'Week' },
+  { key: 'month', label: 'Month' },
+];
 export type Range = 'week' | 'month';
 
 interface Props {
@@ -105,22 +110,13 @@ export function HistoryScreen({ onBack, onOpenDay, initialRange }: Props) {
           <Text style={styles.tabTitle}>Stats</Text>
         )}
 
-        <View style={styles.seg}>
-          {(['week', 'month'] as Range[]).map(r => (
-            <Pressable
-              key={r}
-              testID={`range-${r}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: range === r }}
-              onPress={() => setRange(r)}
-              style={[styles.segItem, range === r && styles.segOn]}
-            >
-              <Text style={[styles.segText, range === r && styles.segTextOn]}>
-                {r === 'week' ? 'Week' : 'Month'}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <Segment<Range>
+          idPrefix="range"
+          fill
+          options={RANGES}
+          value={range}
+          onChange={setRange}
+        />
 
         <View style={styles.stats}>
           <Stat
@@ -199,21 +195,6 @@ const useStyles = makeStyles(color => ({
   },
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.m },
-  seg: {
-    flexDirection: 'row',
-    backgroundColor: color.track,
-    borderRadius: radius.md + 2,
-    padding: 3,
-  },
-  segItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: space.s,
-    borderRadius: radius.md,
-  },
-  segOn: { backgroundColor: color.accent },
-  segText: { fontSize: font.small + 1, fontWeight: '700', color: color.muted },
-  segTextOn: { color: color.onAccent },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   stat: {
     width: '48.5%',

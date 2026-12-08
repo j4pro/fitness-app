@@ -107,5 +107,5 @@ const useStyles = makeStyles(color => ({
   },
   primaryText: { color: color.onAccent },
   unit: { fontSize: 10.5, fontWeight: '600', color: color.muted },
-  primaryUnit: { color: color.accentSoft },
+  primaryUnit: { color: color.onAccentSub },
 }));

@@ -10,6 +10,10 @@ interface Props<K extends string> {
   options: { key: K; label: string }[];
   value: K;
   onChange(key: K): void;
+  /** testID prefix for each option (default "seg"). */
+  idPrefix?: string;
+  /** Stretch options to fill the row. */
+  fill?: boolean;
 }
 
 /** Row of glass pills; the selected one is filled. */
@@ -17,6 +21,8 @@ export function Segment<K extends string>({
   options,
   value,
   onChange,
+  idPrefix = 'seg',
+  fill,
 }: Props<K>) {
   const styles = useStyles();
   return (
@@ -26,12 +32,13 @@ export function Segment<K extends string>({
         return (
           <Pressable
             key={o.key}
-            testID={`seg-${o.key}`}
+            testID={`${idPrefix}-${o.key}`}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.key)}
             style={({ pressed }) => [
               styles.item,
+              fill && styles.fill,
               on && styles.on,
               pressed && !on && styles.pressed,
             ]}
@@ -55,6 +62,7 @@ const useStyles = makeStyles(color => ({
     borderColor: color.glassBorder,
   },
   on: { backgroundColor: color.charcoal, borderColor: color.charcoal },
+  fill: { flex: 1, alignItems: 'center' },
   pressed: { opacity: 0.7 },
   text: {
     fontSize: font.small + 0.5,
