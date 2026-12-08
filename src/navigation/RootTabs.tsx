@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigationState } from '@react-navigation/native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import {
   createBottomTabNavigator,
@@ -43,12 +44,31 @@ function HydrationRoute({
   );
 }
 
+const TAB_LABELS: Record<string, string> = {
+  Home: 'Home',
+  Hydration: 'Water',
+  Profile: 'Profile',
+};
+
 function StatsRoute({
   navigation,
   route,
 }: BottomTabScreenProps<RootTabParamList, 'Stats'>) {
+  // The tab visited before Stats (tabs keep history, see backBehavior).
+  const previous = useNavigationState(state => {
+    const history = (state.history ?? []) as { type: string; key?: string }[];
+    const keys = history.filter(h => h.type === 'route').map(h => h.key);
+    const prevKey = keys[keys.length - 2];
+    return state.routes.find(r => r.key === prevKey)?.name;
+  });
+  const target = previous && previous !== 'Stats' ? previous : 'Home';
   return (
     <HistoryScreen
+      tabBack={{
+        label: TAB_LABELS[target] ?? 'Home',
+        onPress: () =>
+          previous ? navigation.goBack() : navigation.navigate('Home'),
+      }}
       initialRange={route.params?.range}
       rangeRequestAt={route.params?.at}
       onOpenDay={key => navigation.getParent()?.navigate('Day', { key })}
@@ -66,6 +86,8 @@ export function RootTabs() {
       // Screens shift and cross-fade when switching tabs.
       screenOptions={{ headerShown: false, animation: 'shift' }}
       tabBar={renderTabBar}
+      // Back from Stats returns to the tab you came from.
+      backBehavior="history"
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Hydration" component={HydrationRoute} />

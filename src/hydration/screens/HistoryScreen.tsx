@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '../../components/BackHeader';
+import { BackPill } from '../../components/BackPill';
 import { Glass } from '../../components/Glass';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { Segment } from '../../components/Segment';
@@ -38,6 +39,8 @@ interface Props {
   initialRange?: Range;
   /** Changes on every request, so the same range can be re-applied. */
   rangeRequestAt?: number;
+  /** As the Stats tab: back pill to the tab you came from. */
+  tabBack?: { label: string; onPress(): void };
 }
 
 export function HistoryScreen({
@@ -45,6 +48,7 @@ export function HistoryScreen({
   onOpenDay,
   initialRange,
   rangeRequestAt,
+  tabBack,
 }: Props) {
   const styles = useStyles();
   useHydration(); // re-render when drinks change anywhere
@@ -114,7 +118,16 @@ export function HistoryScreen({
         {onBack ? (
           <BackHeader title="History" onBack={onBack} />
         ) : (
-          <Text style={styles.tabTitle}>Stats</Text>
+          <View style={styles.tabHead}>
+            {tabBack ? (
+              <BackPill
+                testID="stats-back"
+                label={tabBack.label}
+                onPress={tabBack.onPress}
+              />
+            ) : null}
+            <Text style={styles.tabTitle}>Stats</Text>
+          </View>
         )}
 
         <Segment<Range>
@@ -193,6 +206,7 @@ function Stat({ k, v, sub }: { k: string; v: string; sub: string }) {
 }
 
 const useStyles = makeStyles(color => ({
+  tabHead: { gap: space.m },
   tabTitle: {
     fontSize: font.title,
     fontWeight: '800',

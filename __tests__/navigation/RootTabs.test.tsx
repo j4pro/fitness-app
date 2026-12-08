@@ -121,3 +121,34 @@ test('Week on the Water tab always opens Stats on Week, even after switching to 
   await press('seg-week');
   expect(selected('range-week')).toBe(true);
 });
+
+test('Stats has a back pill naming where you came from, and it goes back there', async () => {
+  const r = await render();
+  const press = async (id: string) =>
+    act(async () => {
+      r.root
+        .findAll(
+          n => n.props.testID === id && typeof n.props.onPress === 'function',
+        )[0]
+        .props.onPress();
+    });
+  const label = () =>
+    r.root
+      .findAll(n => n.props.testID === 'stats-back')[0]
+      .findAll(n => (n.type as unknown) === 'Text')
+      .map(n => [n.props.children].flat().join(''));
+  await press('tab-Hydration');
+  await press('seg-week');
+  expect(label()).toContain('Water');
+  await press('stats-back');
+  const focused = r.root.findAll(
+    n =>
+      n.props.testID === 'tab-Hydration' &&
+      n.props.accessibilityState?.selected,
+  );
+  expect(focused.length).toBeGreaterThan(0);
+
+  await press('tab-Home');
+  await press('tab-Stats');
+  expect(label()).toContain('Home');
+});
