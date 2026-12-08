@@ -30,12 +30,12 @@ test('shows the brand, then finishes after the intro', async () => {
       'Rest',
     ]),
   );
-  // one orbit ring per feature, around the logo
+  // sparks in every feature colour burst out of the logo
   expect(
     r.root.findAll(
-      n => n.props.testID === 'splash-ring' && typeof n.type === 'string',
-    ),
-  ).toHaveLength(5);
+      n => n.props.testID === 'splash-spark' && typeof n.type === 'string',
+    ).length,
+  ).toBeGreaterThanOrEqual(10);
   await act(async () => {
     jest.advanceTimersByTime(1000);
   });
@@ -70,7 +70,7 @@ test('once the intro finishes, the logo stays fully drawn while fading', async (
     );
   });
   await act(async () => {
-    jest.advanceTimersByTime(1650); // intro done, fade not finished
+    jest.advanceTimersByTime(1800); // intro done, fade not finished
   });
   const arc = r.root.find(n => n.props.testID === 'splash-arc');
   expect(arc.props.strokeDashoffset).toBeUndefined();
