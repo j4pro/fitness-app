@@ -1,5 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { useHydrationDeps } from '../hydration/HydrationContext';
+import { loadProfile, saveProfile } from './profile';
+import { TextInput, View } from 'react-native';
 import { Text } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../components/Glass';
@@ -12,6 +14,8 @@ const { radius, space, font } = tokens;
 
 export function ProfileScreen() {
   const styles = useStyles();
+  const { store } = useHydrationDeps();
+  const [name, setName] = useState(() => loadProfile(store).name);
   const color = useColors();
   const insets = useSafeAreaInsets();
   return (
@@ -23,9 +27,23 @@ export function ProfileScreen() {
           <View style={styles.avatar}>
             <UserOutlineIcon size={30} color={color.accent} />
           </View>
-          <Text style={styles.cardTitle}>Coming soon</Text>
+          <Text style={styles.label}>Your name</Text>
+          <TextInput
+            testID="profile-name"
+            value={name}
+            onChangeText={v => {
+              setName(v);
+              saveProfile(store, { ...loadProfile(store), name: v.trim() });
+            }}
+            placeholder="What should we call you?"
+            placeholderTextColor={color.muted}
+            autoCapitalize="words"
+            returnKeyType="done"
+            maxLength={30}
+            style={styles.input}
+          />
           <Text style={styles.cardText}>
-            Your goals, stats and preferences will live here.
+            Used to greet you on Home. Goals and body details come with Fuel.
           </Text>
         </Glass>
       </View>
@@ -43,7 +61,7 @@ const useStyles = makeStyles(color => ({
     letterSpacing: -0.8,
     marginTop: space.s,
   },
-  card: { padding: space.xl, alignItems: 'center', gap: space.s },
+  card: { padding: space.l + 2, alignItems: 'center', gap: space.s + 2 },
   avatar: {
     width: 64,
     height: 64,
@@ -52,6 +70,22 @@ const useStyles = makeStyles(color => ({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.xs,
+  },
+  label: {
+    alignSelf: 'flex-start',
+    fontSize: 13,
+    fontWeight: '700',
+    color: color.muted,
+  },
+  input: {
+    alignSelf: 'stretch',
+    fontFamily: 'Figtree-SemiBold',
+    fontSize: 17,
+    color: color.charcoal,
+    backgroundColor: color.card,
+    borderRadius: radius.tile,
+    paddingHorizontal: space.l,
+    paddingVertical: space.m,
   },
   cardTitle: {
     fontSize: font.h2 - 2,
