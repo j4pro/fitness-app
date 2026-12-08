@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import { BottomSheet } from '../../components/BottomSheet';
 import { BottleIcon, CupIcon, GlassIcon } from '../../components/icons';
 import { Stepper } from '../../components/Stepper';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { clockTime } from '../components/clockTime';
 import type { Unit } from '../types';
 import { containerName, formatAmount, presetsFor } from '../units';
 import { PrimaryButton } from './settingsControls';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 const ICONS = { Cup: CupIcon, Glass: GlassIcon, Bottle: BottleIcon };
 const STEP = 15;
 
@@ -40,6 +41,8 @@ export function ConfirmAddSheet({
   onConfirm,
   onClose,
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const nowMin = minutesOf(now);
   // null = "now"; otherwise minutes after midnight today.
   const [minute, setMinute] = useState<number | null>(null);
@@ -159,7 +162,7 @@ export function ConfirmAddSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   body: { alignItems: 'center', gap: space.s + 2, paddingTop: space.xs },
   badge: {
     width: 76,
@@ -217,4 +220,4 @@ const styles = StyleSheet.create({
   cancel: { alignItems: 'center', paddingVertical: space.m },
   cancelText: { fontSize: font.body, fontWeight: '700', color: color.muted },
   pressed: { opacity: 0.6 },
-});
+}));

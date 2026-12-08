@@ -4,9 +4,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { RoundButton } from '../../components/BackHeader';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { MONTH_NAMES, monthGrid, type HistoryDay } from '../history';
 
-const { color, space, font } = tokens;
+const { space, font } = tokens;
 const SIZE = 34;
 const STROKE = 3;
 const R = (SIZE - STROKE) / 2;
@@ -34,6 +35,8 @@ export function MonthCalendar({
   onNext,
   onOpenDay,
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const cells = monthGrid(year, month0);
   return (
     <View>
@@ -123,7 +126,7 @@ export function MonthCalendar({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   head: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -157,4 +160,4 @@ const styles = StyleSheet.create({
   numFuture: { color: color.onDarkMuted },
   numToday: { color: color.onDark },
   pressed: { opacity: 0.6 },
-});
+}));

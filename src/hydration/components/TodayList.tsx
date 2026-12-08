@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Glass } from '../../components/Glass';
 import { MoreIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors, type Palette } from '../../theme/theme';
 import type { DrinkLog, Unit } from '../types';
 import { containerName, formatAmount } from '../units';
 import { clockTime } from './clockTime';
@@ -11,9 +12,9 @@ import { DrinkActionsSheet } from './DrinkActionsSheet';
 
 export { clockTime };
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 // Newest drink is strongest; older ones fade back in time.
-const DOTS = [
+const dotsFor = (color: Palette) => [
   color.accent,
   color.accentOnDark,
   color.waterTop,
@@ -50,6 +51,9 @@ export function TodayList({
   onEdit,
   title = 'Today',
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
+  const dots = dotsFor(color);
   const [menuFor, setMenuFor] = useState<DrinkLog | null>(null);
   const totals = runningTotals(logs);
   const total = logs.reduce((s, l) => s + l.ml, 0);
@@ -87,7 +91,7 @@ export function TodayList({
                 <View
                   style={[
                     styles.dot,
-                    { borderColor: DOTS[Math.min(i, DOTS.length - 1)] },
+                    { borderColor: dots[Math.min(i, dots.length - 1)] },
                   ]}
                 />
                 <View style={styles.what}>
@@ -128,7 +132,7 @@ export function TodayList({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   card: { paddingHorizontal: space.l, paddingVertical: space.m + 2 },
   header: {
     flexDirection: 'row',
@@ -190,4 +194,4 @@ const styles = StyleSheet.create({
     color: color.muted,
     paddingVertical: space.s,
   },
-});
+}));

@@ -9,10 +9,9 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
-import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 import { Text } from './Text';
 
-const { color } = tokens;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -37,6 +36,8 @@ interface Props {
  * (logo centred on brandDark), so the hand-off is seamless.
  */
 export function SplashIntro({ onDone, openedFromNotification }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const t = useRef(new Animated.Value(0)).current; // 0..1 intro progress
   const fade = useRef(new Animated.Value(1)).current;
   const done = useRef(false);
@@ -224,7 +225,7 @@ export function SplashIntro({ onDone, openedFromNotification }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   root: { backgroundColor: color.brandDark, zIndex: 100 },
   center: {
     position: 'absolute',
@@ -256,4 +257,4 @@ const styles = StyleSheet.create({
     color: color.onDarkSub,
     marginTop: 6,
   },
-});
+}));

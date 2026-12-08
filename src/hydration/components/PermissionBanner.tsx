@@ -1,12 +1,15 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { BellIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 
 export function PermissionBanner() {
+  const styles = useStyles();
+  const color = useColors();
   return (
     <View testID="permission-banner" style={styles.banner}>
       <BellIcon size={18} color={color.accent} />
@@ -24,7 +27,7 @@ export function PermissionBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -47,4 +50,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: font.small + 1,
   },
-});
+}));

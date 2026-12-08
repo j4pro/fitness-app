@@ -6,15 +6,18 @@ import { Glass } from '../../components/Glass';
 import { SpringPressable } from '../../components/Animated';
 import { ChartIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import type { WeekDayStatus } from '../useHydration';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 const SIZE = 36;
 const STROKE = 2.5;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 function DayRing({ day }: { day: WeekDayStatus }) {
+  const styles = useStyles();
+  const color = useColors();
   const pct = Math.min(100, day.pct ?? 0);
   const today = day.isToday;
   return (
@@ -56,6 +59,8 @@ interface Props {
 }
 
 export function WeekStrip({ days, onOpenDay, onOpenHistory }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const elapsed = days.filter(d => !d.isFuture).length;
   const met = days.filter(d => !d.isFuture && d.met).length;
   return (
@@ -101,7 +106,7 @@ export function WeekStrip({ days, onOpenDay, onOpenHistory }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   card: {
     paddingHorizontal: space.s + 2,
     paddingTop: space.m,
@@ -154,4 +159,4 @@ const styles = StyleSheet.create({
   ringToday: { backgroundColor: color.surfaceDark, borderRadius: SIZE / 2 },
   date: { fontSize: font.small + 1, fontWeight: '700', color: color.charcoal },
   dateToday: { color: color.onDark },
-});
+}));

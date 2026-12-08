@@ -1,15 +1,18 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../components/Glass';
 import { UserOutlineIcon } from '../components/icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 
 export function ProfileScreen() {
+  const styles = useStyles();
+  const color = useColors();
   const insets = useSafeAreaInsets();
   return (
     <View testID="profile-screen" style={styles.screen}>
@@ -30,7 +33,7 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.l },
   title: {
@@ -60,4 +63,4 @@ const styles = StyleSheet.create({
     color: color.muted,
     textAlign: 'center',
   },
-});
+}));

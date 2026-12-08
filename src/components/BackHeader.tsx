@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 import { ChevronIcon } from './icons';
 import { Text } from './Text';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const SIZE = 40;
 
 export function BackHeader({
@@ -14,6 +15,7 @@ export function BackHeader({
   title: string;
   onBack(): void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <RoundButton
@@ -43,6 +45,8 @@ export function RoundButton({
   testID: string;
   accessibilityLabel: string;
 }) {
+  const styles = useStyles();
+  const color = useColors();
   return (
     <Pressable
       testID={testID}
@@ -63,7 +67,7 @@ export function RoundButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -90,4 +94,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6, transform: [{ scale: 0.95 }] },
   disabled: { opacity: 0.35 },
-});
+}));

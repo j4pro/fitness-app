@@ -9,8 +9,9 @@ import {
   UserOutlineIcon,
 } from '../components/icons';
 import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 
-const { color, space, shadow } = tokens;
+const { space, shadow } = tokens;
 
 const TABS: Record<
   string,
@@ -29,6 +30,8 @@ const TABS: Record<
  * and its icon pops in; the tab's own icon slot stays put so labels never jump.
  */
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
+  const styles = useStyles();
+  const color = useColors();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
   const pos = useRef(new Animated.Value(state.index)).current;
@@ -131,7 +134,7 @@ const LIFT = 14;
 const BUBBLE = 50;
 const BAR = 58;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   wrap: {
     paddingTop: space.l + 4,
     backgroundColor: 'transparent',
@@ -171,4 +174,4 @@ const styles = StyleSheet.create({
     color: color.tabInactive,
   },
   labelOn: { color: color.charcoal, fontWeight: '800' },
-});
+}));

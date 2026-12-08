@@ -11,16 +11,19 @@ import { ScreenBackground } from '../components/ScreenBackground';
 import { useHydration } from '../hydration/useHydration';
 import { formatAmount } from '../hydration/units';
 import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 
 export { greeting };
 
-const { color, space, font } = tokens;
+const { space, font } = tokens;
 const RING = 58;
 const STROKE = 6;
 const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 export function HomeScreen() {
+  const styles = useStyles();
+  const color = useColors();
   const navigation = useNavigation();
   const h = useHydration();
   const unit = h.settings.unit;
@@ -88,7 +91,7 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.l },
   hello: { fontSize: font.small + 1, fontWeight: '500', color: color.muted },
@@ -126,4 +129,4 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   cardLine: { fontSize: font.body - 1, color: color.muted, marginTop: 2 },
-});
+}));

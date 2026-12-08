@@ -3,11 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { formatDayLabel, type HistoryDay } from '../history';
 import type { Unit } from '../types';
 import { formatAmount } from '../units';
 
-const { color, space, font } = tokens;
+const { space, font } = tokens;
 const H = 150;
 const PAD_B = 20;
 const PAD_T = 14;
@@ -26,6 +27,8 @@ interface Props {
  * reference line. Tap a bar to read its exact amount.
  */
 export function DailyBars({ days, goal, unit, width, todayKey }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const [selected, setSelected] = useState<string | null>(null);
   const max = Math.max(goal * 1.2, ...days.map(d => d.total), 1);
   const y = (v: number) => PAD_T + (H - PAD_B - PAD_T) * (1 - v / max);
@@ -145,7 +148,7 @@ export function DailyBars({ days, goal, unit, width, todayKey }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   readout: {
     fontSize: font.small,
     fontWeight: '600',
@@ -154,4 +157,4 @@ const styles = StyleSheet.create({
   },
   hits: { flexDirection: 'row' },
   hit: { flex: 1 },
-});
+}));

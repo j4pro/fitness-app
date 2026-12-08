@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { FadeInUp } from '../../components/Animated';
@@ -10,6 +10,7 @@ import { ScreenBackground } from '../../components/ScreenBackground';
 import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { useHydration } from '../useHydration';
 import type { HydrationSettings } from '../types';
 import {
@@ -20,11 +21,13 @@ import {
 } from './settingsControls';
 import { validateSettings } from './HydrationSettingsSheet';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const STAGGER = 90;
 
 /** Dark brand tile with a gently bobbing drop and a slow ripple. */
 function BobbingDrop() {
+  const styles = useStyles();
+  const color = useColors();
   const reduced = useReducedMotion();
   const bob = useRef(new Animated.Value(0)).current;
   const ripple = useRef(new Animated.Value(0)).current;
@@ -114,6 +117,7 @@ function BobbingDrop() {
 }
 
 export function SetupScreen() {
+  const styles = useStyles();
   const h = useHydration();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<HydrationSettings>(h.settings);
@@ -176,7 +180,7 @@ export function SetupScreen() {
 
 const BADGE = 68;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 4, gap: space.l },
   badgeWrap: { width: BADGE, height: BADGE },
@@ -216,4 +220,4 @@ const styles = StyleSheet.create({
   sub: { fontSize: font.body, color: color.muted, lineHeight: 22 },
   card: { padding: space.m, gap: space.s },
   error: { color: color.danger, fontSize: font.small + 1 },
-});
+}));

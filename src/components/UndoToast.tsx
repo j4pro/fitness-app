@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { tokens } from '../theme/tokens';
+import { makeStyles, useColors } from '../theme/theme';
 import { TrashIcon } from './icons';
 import { Text } from './Text';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const CHECK_LEN = 22;
 
@@ -33,6 +34,8 @@ export function UndoToast({
   progressFrom = 0,
   icon,
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const t = useRef(new Animated.Value(0)).current;
   const check = useRef(new Animated.Value(0)).current;
   const fill = useRef(new Animated.Value(progressFrom)).current;
@@ -146,7 +149,7 @@ export function UndoToast({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   toast: {
     position: 'absolute',
     left: space.l + 2,
@@ -191,4 +194,4 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: font.body - 1,
   },
-});
+}));

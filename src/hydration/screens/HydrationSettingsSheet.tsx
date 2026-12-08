@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
 import { Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { tokens } from '../../theme/tokens';
+import { makeStyles } from '../../theme/theme';
 import type { HydrationSettings } from '../types';
 import {
   GOAL_MAX,
@@ -38,6 +38,7 @@ export function HydrationSettingsSheet({
   onSave,
   onClose,
 }: Props) {
+  const styles = useStyles();
   const [draft, setDraft] = useState(settings);
   useEffect(() => {
     if (visible) {
@@ -72,6 +73,6 @@ export function HydrationSettingsSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  error: { color: tokens.color.accent, fontSize: tokens.font.small + 1 },
-});
+const useStyles = makeStyles(color => ({
+  error: { color: color.accent, fontSize: tokens.font.small + 1 },
+}));

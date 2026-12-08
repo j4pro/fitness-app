@@ -11,11 +11,10 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { useReducedMotion } from '../../components/motion';
-import { tokens } from '../../theme/tokens';
+import { useColors } from '../../theme/theme';
 
 const AnimatedG = Animated.createAnimatedComponent(G);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const { color } = tokens;
 
 const BOTTLE =
   'M34 8h24v16c0 6 22 12 22 34v94a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V58c0-22 22-28 22-34z';
@@ -56,6 +55,7 @@ interface Props {
  * bubbles rise through the water. Loops stop when Reduce Motion is on.
  */
 export function WaterBottle({ progress, width = 82 }: Props) {
+  const color = useColors();
   const height = (width * 170) / 92;
   const clamped = Math.min(1, Math.max(0, progress));
   const reduced = useReducedMotion();

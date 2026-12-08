@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { fontFamilyFor, Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import type { Unit } from '../types';
 import { mlToOz, ozToMl } from '../units';
 import { PrimaryButton } from './settingsControls';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 export const CUSTOM_MIN_ML = 10;
 export const CUSTOM_MAX_ML = 2000;
 
@@ -40,6 +41,8 @@ export function CustomAmountSheet({
   title = 'Custom amount',
   actionLabel = 'Add',
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const [text, setText] = useState('');
   useEffect(() => {
     if (visible) {
@@ -88,7 +91,7 @@ export function CustomAmountSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   field: {
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -108,4 +111,4 @@ const styles = StyleSheet.create({
   },
   unit: { fontSize: font.h2, fontWeight: '700', color: color.muted },
   hint: { fontSize: font.small + 1, color: color.muted },
-});
+}));

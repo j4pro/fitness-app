@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { BottomSheet } from '../../components/BottomSheet';
 import { Stepper } from '../../components/Stepper';
 import { fontFamilyFor, Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { keyToDate } from '../history';
 import type { Unit } from '../types';
 import { mlToOz, presetsFor } from '../units';
 import { parseCustomAmount } from './CustomAmountSheet';
 import { minuteLabel, PrimaryButton } from './settingsControls';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 const STEP = 15;
 const DEFAULT_MIN = 12 * 60;
 
@@ -30,6 +31,8 @@ export function AddPastDrinkSheet({
   onAdd,
   onClose,
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const [preset, setPreset] = useState<number | null>(null);
   const [custom, setCustom] = useState('');
   const [minute, setMinute] = useState(DEFAULT_MIN);
@@ -102,7 +105,7 @@ export function AddPastDrinkSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   row: { flexDirection: 'row', gap: space.s },
   chip: {
     flex: 1,
@@ -131,4 +134,4 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilyFor('600'),
     color: color.charcoal,
   },
-});
+}));

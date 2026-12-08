@@ -1,12 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { Text } from '../../components/Text';
-import { fieldStyle, Stepper } from '../../components/Stepper';
+import { useFieldStyle, Stepper } from '../../components/Stepper';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import type { HydrationSettings, ReminderInterval } from '../types';
 import { formatNumber, mlToOz } from '../units';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 
 export const GOAL_MIN = 500;
 export const GOAL_MAX = 6000;
@@ -102,6 +103,8 @@ export function UnitToggle({
   s: HydrationSettings;
   onChange: Change;
 }) {
+  const fieldStyle = useFieldStyle().field;
+  const styles = useStyles();
   return (
     <View style={fieldStyle}>
       <Text style={styles.label}>Unit</Text>
@@ -132,6 +135,8 @@ export function IntervalChips({
   s: HydrationSettings;
   onChange: Change;
 }) {
+  const fieldStyle = useFieldStyle().field;
+  const styles = useStyles();
   return (
     <View style={[fieldStyle, styles.column]}>
       <Text style={styles.label}>Remind me every</Text>
@@ -167,6 +172,9 @@ export function RemindersSwitch({
   s: HydrationSettings;
   onChange: Change;
 }) {
+  const fieldStyle = useFieldStyle().field;
+  const styles = useStyles();
+  const color = useColors();
   return (
     <View style={fieldStyle}>
       <Text style={styles.label}>Reminders</Text>
@@ -192,6 +200,7 @@ export function PrimaryButton({
   disabled?: boolean;
   testID: string;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={testID}
@@ -206,7 +215,7 @@ export function PrimaryButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   label: { fontSize: font.body - 1, color: color.charcoal },
   column: { flexDirection: 'column', alignItems: 'flex-start', gap: space.s },
   seg: {
@@ -260,4 +269,4 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: font.body,
   },
-});
+}));

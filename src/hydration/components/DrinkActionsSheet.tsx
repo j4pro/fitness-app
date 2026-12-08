@@ -1,14 +1,15 @@
 import React, { useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { BottomSheet } from '../../components/BottomSheet';
 import { DropIcon, PencilIcon, TrashIcon } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import type { DrinkLog, Unit } from '../types';
 import { formatAmount } from '../units';
 import { clockTime } from './clockTime';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 
 interface Props {
   log: DrinkLog | null;
@@ -26,6 +27,8 @@ export function DrinkActionsSheet({
   onDelete,
   onClose,
 }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   // Editing opens another sheet, so it must wait until this one is fully gone.
   const pending = useRef<(() => void) | null>(null);
   const edit = () => {
@@ -103,7 +106,7 @@ export function DrinkActionsSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   chip: {
     alignSelf: 'center',
     flexDirection: 'row',
@@ -156,4 +159,4 @@ const styles = StyleSheet.create({
   },
   cancelText: { fontSize: font.body, fontWeight: '700', color: color.muted },
   pressed: { opacity: 0.7 },
-});
+}));

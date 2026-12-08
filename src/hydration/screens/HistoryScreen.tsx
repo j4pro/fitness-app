@@ -1,17 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '../../components/BackHeader';
 import { Glass } from '../../components/Glass';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles } from '../../theme/theme';
 import { DailyBars } from '../components/DailyBars';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { dayKey } from '../day';
@@ -27,7 +22,7 @@ import { loadSettings } from '../repository';
 import { formatAmount } from '../units';
 import { useHydration } from '../useHydration';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 type Range = 'week' | 'month';
 
 interface Props {
@@ -36,6 +31,7 @@ interface Props {
 }
 
 export function HistoryScreen({ onBack, onOpenDay }: Props) {
+  const styles = useStyles();
   useHydration(); // re-render when drinks change anywhere
   const { store, now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
@@ -170,6 +166,7 @@ export function HistoryScreen({ onBack, onOpenDay }: Props) {
 }
 
 function Stat({ k, v, sub }: { k: string; v: string; sub: string }) {
+  const styles = useStyles();
   return (
     <Glass style={styles.stat}>
       <Text style={styles.statK}>{k}</Text>
@@ -179,7 +176,7 @@ function Stat({ k, v, sub }: { k: string; v: string; sub: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.m },
   seg: {
@@ -231,4 +228,4 @@ const styles = StyleSheet.create({
     color: color.charcoal,
   },
   cardSub: { fontSize: 11.5, fontWeight: '600', color: color.muted },
-});
+}));

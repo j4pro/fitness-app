@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { BellIcon, SlidersIcon } from '../../components/icons';
 import { ScreenBackground } from '../../components/ScreenBackground';
 import { UndoToast } from '../../components/UndoToast';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { PermissionBanner } from '../components/PermissionBanner';
 import { WaterBottle } from '../components/WaterBottle';
 import { QuickAddRow } from '../components/QuickAddRow';
@@ -29,7 +30,7 @@ import { ConfirmAddSheet } from './ConfirmAddSheet';
 import { CustomAmountSheet } from './CustomAmountSheet';
 import { HydrationSettingsSheet } from './HydrationSettingsSheet';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const UNDO_MS = 6000;
 
 export type HydrationSheet = 'settings' | 'custom' | null;
@@ -40,6 +41,8 @@ interface Props {
 }
 
 export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
+  const styles = useStyles();
+  const color = useColors();
   const h = useHydration();
   const { now } = useHydrationDeps();
   const insets = useSafeAreaInsets();
@@ -266,7 +269,7 @@ export function HydrationScreen({ onOpenHistory, onOpenDay }: Props = {}) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: {
     paddingHorizontal: space.l + 2,
@@ -351,4 +354,4 @@ const styles = StyleSheet.create({
     marginTop: space.m,
   },
   chipText: { fontSize: font.small, fontWeight: '600', color: color.onDark },
-});
+}));

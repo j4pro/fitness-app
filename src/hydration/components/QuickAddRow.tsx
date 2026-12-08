@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { SpringPressable } from '../../components/Animated';
 import { Text } from '../../components/Text';
 import {
@@ -9,10 +9,11 @@ import {
   PlusIcon,
 } from '../../components/icons';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import type { Unit } from '../types';
 import { mlToOz, presetsFor } from '../units';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const ICONS = [CupIcon, GlassIcon, BottleIcon];
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
 }
 
 export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   return (
     <View style={styles.row}>
       {presetsFor(unit).map((ml, i) => {
@@ -63,7 +66,7 @@ export function QuickAddRow({ unit, onAdd, onCustom }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   row: { flexDirection: 'row', gap: space.s },
   cell: { flex: 1 },
   tile: {
@@ -95,4 +98,4 @@ const styles = StyleSheet.create({
   primaryText: { color: color.onAccent },
   unit: { fontSize: 10.5, fontWeight: '600', color: color.muted },
   primaryUnit: { color: color.accentSoft },
-});
+}));

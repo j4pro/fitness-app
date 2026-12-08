@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  Easing,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, {
   Circle,
@@ -23,6 +16,7 @@ import { UndoToast } from '../../components/UndoToast';
 import { SvgFill } from '../../components/SvgFill';
 import { Text } from '../../components/Text';
 import { tokens } from '../../theme/tokens';
+import { makeStyles, useColors } from '../../theme/theme';
 import { TodayList } from '../components/TodayList';
 import { addDays, dayKey as toKey } from '../day';
 import { formatDayLabel, keyToDate } from '../history';
@@ -33,7 +27,7 @@ import { useHydrationDay } from '../useHydrationDay';
 import { AddPastDrinkSheet } from './AddPastDrinkSheet';
 import { CustomAmountSheet } from './CustomAmountSheet';
 
-const { color, radius, space, font, shadow } = tokens;
+const { radius, space, font, shadow } = tokens;
 const RING = 68;
 const STROKE = 7;
 const R = (RING - STROKE) / 2;
@@ -48,6 +42,7 @@ function DaySlide({
   dayKey: string;
   children: React.ReactNode;
 }) {
+  const styles = useStyles();
   const prev = useRef(dayKey);
   const t = useRef(new Animated.Value(1)).current;
   const dir = useRef(0);
@@ -95,6 +90,8 @@ interface Props {
 
 /** Any single day: its total, its drinks, and adding one you forgot. */
 export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
+  const styles = useStyles();
+  const color = useColors();
   const { now } = useHydrationDeps();
   const d = useHydrationDay(dayKey);
   const insets = useSafeAreaInsets();
@@ -278,7 +275,7 @@ export function DayScreen({ dayKey, onBack, onChangeDay }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   screen: { flex: 1, backgroundColor: color.bg },
   content: { paddingHorizontal: space.l + 2, gap: space.l - 2 },
   slide: { gap: space.l - 2 },
@@ -336,4 +333,4 @@ const styles = StyleSheet.create({
   },
   addText: { fontSize: font.body - 1, fontWeight: '700', color: color.accent },
   pressed: { opacity: 0.7 },
-});
+}));

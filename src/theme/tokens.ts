@@ -1,11 +1,6 @@
 import { Platform } from 'react-native';
-import { palettes } from './theme';
 
 export const tokens = {
-  // "Calm Sage": off-white instead of pure white, soft green-charcoal instead
-  // of black, and a muted mid-spectrum green accent for low-glare reading.
-  // Transitional: components move to useColors()/makeStyles (theme.ts).
-  color: palettes.light,
   shadow: {
     // Android's elevation shadow sits under the whole view and shows through
     // whenever a card is faded (press, screen transitions). boxShadow only

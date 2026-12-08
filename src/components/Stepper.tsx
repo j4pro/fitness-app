@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import { Text } from './Text';
 import { tokens } from '../theme/tokens';
+import { makeStyles, type Palette } from '../theme/theme';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 
 interface Props {
   label: string;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function Stepper({ label, value, onMinus, onPlus, testID }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -42,22 +44,23 @@ export function Stepper({ label, value, onMinus, onPlus, testID }: Props) {
   );
 }
 
-export const fieldStyle = StyleSheet.create({
-  field: {
-    backgroundColor: color.glass,
-    borderWidth: 1,
-    borderColor: color.glassBorder,
-    borderRadius: radius.tile,
-    paddingHorizontal: space.l,
-    paddingVertical: space.m,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-}).field;
+/** Glass field look shared by the settings controls. */
+export const fieldBase = (color: Palette): ViewStyle => ({
+  backgroundColor: color.glass,
+  borderWidth: 1,
+  borderColor: color.glassBorder,
+  borderRadius: radius.tile,
+  paddingHorizontal: space.l,
+  paddingVertical: space.m,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+});
 
-const styles = StyleSheet.create({
-  field: fieldStyle,
+export const useFieldStyle = makeStyles(color => ({ field: fieldBase(color) }));
+
+const useStyles = makeStyles(color => ({
+  field: fieldBase(color),
   label: { fontSize: font.body - 1, color: color.charcoal },
   controls: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   btn: {
@@ -76,4 +79,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: color.charcoal,
   },
-});
+}));

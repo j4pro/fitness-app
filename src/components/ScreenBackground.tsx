@@ -1,28 +1,43 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { tokens } from '../theme/tokens';
+import Svg, {
+  Defs,
+  LinearGradient,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
+import { useColors, useScheme } from '../theme/theme';
 
-const { color } = tokens;
-
-/** Soft sage glow behind every screen. */
+/** Misty sage gradient (deep green-black in dark mode) with a soft glow. */
 export function ScreenBackground() {
+  const color = useColors();
+  // Gradient ids are per scheme so a live switch never reuses stale defs.
+  const id = useScheme();
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: color.bg }]}
+      pointerEvents="none"
+    >
       <Svg width="100%" height="100%">
         <Defs>
-          <RadialGradient id="g1" cx="10%" cy="0%" rx="120%" ry="60%">
+          <LinearGradient id={`bg-${id}`} x1="0" y1="0" x2="0.35" y2="1">
+            <Stop offset="0" stopColor={color.bgTop} />
+            <Stop offset="1" stopColor={color.bgBottom} />
+          </LinearGradient>
+          <RadialGradient
+            id={`glow-${id}`}
+            cx="100%"
+            cy="0%"
+            rx="90%"
+            ry="45%"
+          >
             <Stop offset="0" stopColor={color.bgGlow} stopOpacity={1} />
             <Stop offset="0.6" stopColor={color.bgGlow} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="g2" cx="100%" cy="30%" rx="90%" ry="50%">
-            <Stop offset="0" stopColor={color.bgGlow2} stopOpacity={1} />
-            <Stop offset="0.6" stopColor={color.bgGlow2} stopOpacity={0} />
-          </RadialGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill={color.bg} />
-        <Rect width="100%" height="100%" fill="url(#g1)" />
-        <Rect width="100%" height="100%" fill="url(#g2)" />
+        <Rect width="100%" height="100%" fill={`url(#bg-${id})`} />
+        <Rect width="100%" height="100%" fill={`url(#glow-${id})`} />
       </Svg>
     </View>
   );

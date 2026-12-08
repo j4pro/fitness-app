@@ -12,10 +12,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '../theme/tokens';
+import { makeStyles } from '../theme/theme';
 import { ScreenBackground } from './ScreenBackground';
 import { Text } from './Text';
 
-const { color, radius, space, font } = tokens;
+const { radius, space, font } = tokens;
 const OFFSCREEN = 700;
 const EXIT_MS = 240;
 
@@ -51,6 +52,7 @@ export function BottomSheet({
   testID,
   children,
 }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
   const lastChildren = useRef(children);
@@ -190,7 +192,7 @@ export function BottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(color => ({
   flex: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { flex: 1, backgroundColor: color.scrim },
   sheet: {
@@ -218,4 +220,4 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   body: { gap: space.s + 2 },
-});
+}));
