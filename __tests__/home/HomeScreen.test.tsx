@@ -73,7 +73,7 @@ test('the Hydrate tile shows today’s water and opens Hydrate', async () => {
 
 test('coming-soon features say so and cannot be opened', async () => {
   const r = await render();
-  for (const id of ['fuel', 'rest']) {
+  for (const id of ['rest', 'train']) {
     expect(textOf(r, `feature-${id}`).join(' ')).toContain('Soon');
     expect(
       r.root.findAll(

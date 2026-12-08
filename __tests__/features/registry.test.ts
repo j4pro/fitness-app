@@ -21,8 +21,13 @@ test('features in order, each with a plain subtitle', () => {
   ]);
 });
 
-test('Hydrate, Move and Burn are live', () => {
-  expect(liveFeatures().map(f => f.id)).toEqual(['hydrate', 'move', 'burn']);
+test('Hydrate, Move, Burn and Fuel are live', () => {
+  expect(liveFeatures().map(f => f.id)).toEqual([
+    'hydrate',
+    'move',
+    'burn',
+    'fuel',
+  ]);
 });
 
 test('Move and Burn goals come from cached health days', () => {

@@ -51,7 +51,7 @@ test('feature switcher offers All plus live features only', async () => {
   const r = await render();
   expect(pressables(r, 'stats-feature-all')).toHaveLength(1);
   expect(pressables(r, 'stats-feature-hydrate')).toHaveLength(1);
-  expect(pressables(r, 'stats-feature-fuel')).toHaveLength(0);
+  expect(pressables(r, 'stats-feature-rest')).toHaveLength(0);
   await act(async () => r.unmount());
 });
 
